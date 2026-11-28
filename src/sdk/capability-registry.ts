@@ -246,4 +246,5 @@ capabilityRegistry.push(...[
     ]
   }
 ].map(e=>({...common,...e,environments:[...common.environments],evidence:[],uxConstraints:[...common.uxConstraints,'Use scoped host authority; no operational writes or implicit certification.']})));
+capabilityRegistry.push({...common,id:'experience.presets',title:'Mixer presets',description:'Instantiate versioned parameterized mixer curves',source:'src/factory/spatial/mixer-presets.ts',symbol:'createMixerPresetLibrary',environments:[...common.environments],requires:['experience.mix'],evidence:[],uxConstraints:[...common.uxConstraints]});
 export function buildMotionKnowledge(packageVersion:string,host?:unknown){return compileLivingSkill(capabilityRegistry,packageVersion,host);}
