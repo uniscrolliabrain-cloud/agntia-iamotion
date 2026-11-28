@@ -111,3 +111,5 @@ export * from './factory/spatial/mixer-presets.js';
 export * from './factory/spatial/instrument-composition.js';
 
 export * from './factory/spatial/visual-modulation.js';
+
+export * from './factory/spatial/visual-reactivity.js';
