@@ -113,3 +113,5 @@ export * from './factory/spatial/instrument-composition.js';
 export * from './factory/spatial/visual-modulation.js';
 
 export * from './factory/spatial/visual-reactivity.js';
+
+export * from './factory/spatial/experience-runtime.js';
