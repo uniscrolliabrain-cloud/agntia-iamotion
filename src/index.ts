@@ -129,3 +129,5 @@ export * from './sdk/visual-edit-runtime.js';
 export * from './factory/graphics/composition-graph.js';
 
 export * from './factory/graphics/optical-compositor.js';
+
+export * from './factory/graphics/composition-modulation.js';
