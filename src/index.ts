@@ -107,3 +107,5 @@ export * from './factory/spatial/mixer-editor.js';
 export * from './factory/spatial/experience-recording.js';
 
 export * from './factory/spatial/mixer-presets.js';
+
+export * from './factory/spatial/instrument-composition.js';
