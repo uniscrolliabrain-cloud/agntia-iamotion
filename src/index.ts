@@ -115,3 +115,5 @@ export * from './factory/spatial/visual-modulation.js';
 export * from './factory/spatial/visual-reactivity.js';
 
 export * from './factory/spatial/experience-runtime.js';
+
+export * from './sdk/visual-presenter.js';
