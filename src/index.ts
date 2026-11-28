@@ -127,3 +127,5 @@ export * from './sdk/non-destructive-runtime.js';
 export * from './sdk/visual-edit-runtime.js';
 
 export * from './factory/graphics/composition-graph.js';
+
+export * from './factory/graphics/optical-compositor.js';
