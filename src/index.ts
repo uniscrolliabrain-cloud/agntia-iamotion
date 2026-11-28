@@ -119,3 +119,5 @@ export * from './factory/spatial/experience-runtime.js';
 export * from './sdk/visual-presenter.js';
 
 export * from './sdk/geometry-target.js';
+
+export * from './sdk/studio-project-session.js';
