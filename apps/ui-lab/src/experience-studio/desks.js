@@ -1,3 +1,4 @@
+import {mountReactiveInstrument} from './reactive-instrument.js';
 import {el,desk,panel,range,choice,canvas,report} from './components.js';
 import {compileExperienceMixer} from '../../../../src/factory/spatial/experience-mixer.ts';
 import {ambientCss} from '../../../../src/factory/materials/ambient-field.ts';
@@ -33,7 +34,9 @@ export function mountDesks(root){
  const d3=desk('03','Óptica y ambiente','Materiales y fondos mediante el mezclador real');
  const swatch=el('div',{class:'material'},el('strong',{},'Cerámica óptica'),el('span',{},'Superficie experimental'));
  const controls=channels.slice(2,6).map((k,i)=>range(labels[i+2],0,1,.01,base[k],v=>{base[k]=v;rebuild()}));
- d3.body.append(panel('Canales ópticos',...controls),panel('Muestra de material',swatch));
+ const reactiveSurface=el('div',{class:'material reactive-surface'},el('strong',{},'Cerámica reactiva'),el('span',{},'Preset · modulación · evento'));
+ const reactive=mountReactiveInstrument({target:reactiveSurface,policy,ambient});disposers.push(reactive.dispose);
+ d3.body.append(panel('Canales ópticos',...controls),panel('Muestra de material',swatch),reactive.element,panel('Salida del runtime',reactiveSurface));
  const d4=desk('04','Escultura y materia','Geometría anular y simulación de partículas');
  const c=canvas(),ctx=c.getContext('2d'),stats=el('p',{class:'readout'});let share=78,assembly=.8;
  const field=new OrganicField({seed:17,count:256,drag:2,speed:.6,spring:8,flow:1,vortex:2,frequency:6});field.setTargets(constellationTargets(256));
@@ -59,6 +62,6 @@ export function mountDesks(root){
  function draw(){const f=mixer.sample(time);clock.value=(time/1000).toFixed(2)+' s';seek.value=String(time);meterOutputs.forEach((o,i)=>o.value=f.effective[channels[i]].toFixed(2));preview.style.background=preview.dataset.fondo==='false'?'#fcfaf6':ambientCss(f.ambient);preview.querySelector('.orb').style.transform='translateY('+(-f.effective.motion*8*Math.sin(time/800))+'px)';preview.querySelector('.orb').hidden=preview.dataset.escultura==='false';swatch.style.background=ambientCss(f.ambient);for(const [k,v] of Object.entries(surfaceCss(f.surface,CSS.supports('backdrop-filter','blur(1px)'))))swatch.style.setProperty(k,v);
  const poses=sampleSpatialChoreography({nodes:Array.from({length:6},(_,i)=>({id:'tile-'+i,group:'demo',order:i,depth:i%3,from:{x:0,y:20,width:100,height:100},to:{x:0,y:0,width:100,height:100},relation:1,visibility:'enter'})),durationMs:transition,staggerMs:stagger,intensity:f.effective.motion,reducedMotion:reduced()},Math.min(time,transition));poses.forEach((p,i)=>{tiles.children[i].style.transform=p.transform;tiles.children[i].style.opacity=p.opacity;});
  const rows=annularLayout([{id:'a',label:'A',value:share},{id:'b',label:'B',value:100-share}]);const vertices=rows.reduce((n,r)=>n+buildAnnularMesh({inner:.6,outer:1,depth:.2,bevel:.04,start:r.start,sweep:r.sweep,segments:48}).positions.length/3,0);stats.textContent=vertices+' vértices · '+share+'% / '+(100-share)+'%';ctx.clearRect(0,0,720,320);for(const [i,r] of rows.entries()){ctx.beginPath();ctx.arc(150,160,75,r.start,r.start+r.sweep);ctx.strokeStyle=['#795bb5','#e3d4b5'][i];ctx.lineWidth=38;ctx.stroke();}const points=field.sample();ctx.fillStyle='#9276c9';for(let i=0;i<Math.min(points.length,f.particleBudget*3);i+=3){ctx.beginPath();ctx.arc(400+points[i]*260,30+points[i+1]*260,2.5,0,Math.PI*2);ctx.fill();}}
- function tick(now){if(playing&&!document.hidden){const dt=last?Math.min(100,now-last):0;time=Math.min(duration,time+dt);if(!reduced()&&dt>0)field.advance(Math.min(12,Math.floor(dt*120/1000)),assembly);draw();if(time===duration){playing=false;play.textContent='Reproducir';}}last=now;raf=requestAnimationFrame(tick);}
+ function tick(now){if(!document.hidden)reactive.tick(last?Math.min(100,now-last):0);if(playing&&!document.hidden){const dt=last?Math.min(100,now-last):0;time=Math.min(duration,time+dt);if(!reduced()&&dt>0)field.advance(Math.min(12,Math.floor(dt*120/1000)),assembly);draw();if(time===duration){playing=false;play.textContent='Reproducir';}}last=now;raf=requestAnimationFrame(tick);}
  layout();draw();raf=requestAnimationFrame(tick);disposers.push(()=>cancelAnimationFrame(raf));return ()=>disposers.forEach(fn=>fn());
 }
