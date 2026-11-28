@@ -123,3 +123,5 @@ export * from './sdk/geometry-target.js';
 export * from './sdk/studio-project-session.js';
 
 export * from './sdk/non-destructive-runtime.js';
+
+export * from './sdk/visual-edit-runtime.js';
