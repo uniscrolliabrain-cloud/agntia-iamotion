@@ -35,3 +35,6 @@ C1: build, typecheck, tests, SDK instalable y auditoría de capacidades. Workflo
 
 ## C1 — evidencia CI
 Verify run 46207098613, job 141172192334, PR merge 3e04aac (head 2c5a8c4eef0904ba11323e1f0ea3f495d0bf6200): instalación, typecheck, build, build:knowledge (46 capacidades), tests, build:demo, audit:library y pipeline sintético superados. No equivale a certificación visual ni a verificación del workflow separado runtime-consolidation. Continuar C2 contratos y límites, sin ampliar capacidades.
+
+## C2 — endurecimiento contractual
+Runtime no destructivo: validación inicial, presupuesto de parámetros en Zod, captura de callbacks, guardia de reentrada durante evaluación. Composition session: valida grafo antes de recorrer ancestros, exige correspondencia de jerarquía óptica y aplica opacidad de ancestros omitidos. Pruebas de regresión añadidas. CI de estos cambios pendiente. Los instrumentos siguen siendo callbacks confiables del host; no se garantiza rollback de efectos externos. Continuar C2 verificando CI y después C3 integración.
