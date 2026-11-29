@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createCompositionSession} from '../dist/index.js';
+const spec={schemaVersion:1,composition:{schemaVersion:1,id:'scene',nodes:[{id:'a',kind:'object',transform:{x:0,y:0,z:0,scale:1,yaw:0},opacity:1,visible:true,order:0,dependsOn:[]}]},optical:{schemaVersion:1,roots:['a'],layers:[{id:'a',kind:'source',sourceRef:'red',opacity:1,blend:'normal'}]}};
+test('historical edits feed optical sampling',()=>{
+ const s=createCompositionSession(spec,{resources:new Set(),inputs:new Set(),sources:new Set(['red']),masks:new Set()});
+ s.commit({expectedRevision:0,edits:[{kind:'insert',index:0,operation:{id:'fade',instrument:'appearance',target:'a',parameters:{opacity:.5},enabled:true}}]});
+ const pixels={sources:new Map([['red',[1,0,0,1]]]),masks:new Map()};
+ assert.deepEqual(s.sample(0,new Map(),1,pixels).color,[1,0,0,.5]);
+ assert.deepEqual(s.sample(0,new Map(),0,pixels).color,[1,0,0,1]);
+ assert.throws(()=>s.commit({expectedRevision:1,edits:[{kind:'update',id:'fade',parameters:{opacity:2}}]}));
+ assert.equal(s.snapshot().revision,1);
+});
