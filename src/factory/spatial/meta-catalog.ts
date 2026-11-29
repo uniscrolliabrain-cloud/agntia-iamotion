@@ -346,3 +346,5 @@ export const museumMetaCatalog = [
     ]
   }
 ] as const;
+
+export function readMuseumMetaCatalog(){return structuredClone(museumMetaCatalog);}
