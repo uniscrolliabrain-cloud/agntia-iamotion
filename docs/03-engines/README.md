@@ -21,3 +21,8 @@ Mapa de familias exportadas por [src/index.ts](../../src/index.ts). La API efect
 | Adaptadores | sdk/visual-presenter.ts, geometry-target.ts | Aplicación reversible al cliente |
 
 Registro consultable: [capability-registry](../../src/sdk/capability-registry.ts). Una entrada registrada no equivale a certificación. No confundir demostración sintética con producto integrado.
+
+## Referencia técnica
+- [Índice de 100 referencias públicas](MODULES.md)
+- [Contratos y fronteras](CONTRACTS.md)
+- [Rutas de composición](RECIPES.md)
