@@ -1,7 +1,7 @@
 # Relevo IAMotion — M24.1 — 2026-11-29
 
 ## Punto de recuperación
-Repositorio uniscrolliabrain-cloud/agntia-iamotion. Rama activa campaign/visual-excellence-integration. Snapshot de código e6b4ec0649ad5f17f394c7e6620a3297b1784afd, rama backup/iamotion-m24-1-20261129. No fusionar main ni modificar agente sin autorización. El snapshot es código publicado, no certificación de calidad. Continuar M24.2.
+Repositorio uniscrolliabrain-cloud/agntia-iamotion. Rama activa campaign/visual-excellence-integration. Snapshot de código e6b4ec0649ad5f17f394c7e6620a3297b1784afd, rama backup/iamotion-m24-1-20261129. No fusionar main ni modificar agente sin autorización. El snapshot es código publicado, no certificación de calidad. Continuar consolidación C1, no ampliar motores.
 
 ## Mandato del fundador
 Construir ingeniería visual real, no una colección de demos ni documentación interminable. Agntia estética propia: cerámica volumétrica, marfil, violeta, oro champán, luz suave, papel editorial, tipografía Fraunces/Manrope. Las interfaces actuales son referencia de identidad, no techo de calidad. Glassmorphism y partículas permitidos selectivamente; evitar abuso, no prohibir capacidad. Infográficos vivos con volumen, deformación, datos y movimiento; iconos vivos; texto cinemático; presentaciones; navegación espacial como museo interactivo de la empresa. La mesa DJ es instrumento de autoría, no prioridad actual. Congelar UI y avanzar runtime. El agente propone recetas; ejecución determinista, autorizada y verificable. No duplicar kernel/cognición de Agente. Fase 1 fábrica visual; fase 2 inteligencia multisensorial multi-tenant futura, no implementar aún.
@@ -24,8 +24,11 @@ AGENTS.md, CODEX-START.md, knowledge/agntia-aesthetic/, docs/01-motion-factory/,
 - M23.6: composition-session conecta pila no destructiva, grafo, modulación y óptica; commit/sample/snapshot/dispose. Opacidad local y visibilidad heredada en capas. No caché incremental efectiva en sesión aún.
 - M24.1: spring-dynamics solución analítica de oscilador amortiguado 3D, regímenes sub/crítico/sobre, retarget con continuidad, reducedMotion. Sin colisiones ni cuerpos acoplados.
 
-## Continuación exacta
+## Plan anterior (aplazado por decisión del fundador)
 M24.2 deformación elástica de mallas: inspeccionar geometrías existentes; buffers tipados, topología inmutable, desplazamiento local, recuperación elástica, normales, límites, determinismo, pruebas de malla degenerada y continuidad. No crear UI. M24.3 morphing volumétrico; M24.4 fuerzas/partículas; M24.5 membranas; M24.6 colisiones; M24.7 ensamblaje/desintegración; M24.8 geometría por datos; M24.9 integración temporal; M24.10 adaptadores Blender/Three. M25 óptica GPU; M26 coreografía espacial; M27 cine temporal; M28 compilador/recetas/capacidades; M29 optimización; M30 convergencia SDK.
 
 ## Gates y deuda
 No se ejecutaron las pruebas nuevas desde este chat. No afirmar build verde. Leer scripts reales, instalar lockfile congelado, typecheck/build/test, revisar exports y registro, pruebas de integración, renders y aceptación humana. Verificar que tests importan la ruta dist correcta. Detectar módulos de rama estética no transferidos. Resolver mediciones dinámicas por etapas sin ciclos, caché de sesión, máscaras geométricas, integración GPU, presupuesto de recursos, aislamiento tenant host, y persistencia. No prometer calidad visual sin render. Mantener fuente canónica en src, copias docs solo recuperación. Actualizar este checkpoint tras cada macroturno. No exponer secretos ni publicar recursos sin derechos. Priorizar código y pruebas, no reescribir arquitectura por gusto.
+
+## Decisión vigente — congelación de capacidades
+C1: build, typecheck, tests, SDK instalable y auditoría de capacidades. Workflow runtime-consolidation.yml. C2: corregir fallos reales, contratos, límites y rollback. C3: integración de motores existentes y paridad incremental. C4: fixtures visuales y aceptación humana. C5: rendimiento y empaquetado. No desarrollar nuevos motores sin necesidad demostrada. Snapshot docs verificado por lectura de SOURCE-COMMIT.txt; tests canónicos limitados a tests/**/*.test.mjs para evitar ejecutar duplicados de recuperación. CI publicado, resultado aún no verificado.
