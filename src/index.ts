@@ -133,3 +133,5 @@ export * from './factory/graphics/optical-compositor.js';
 export * from './factory/graphics/composition-modulation.js';
 
 export * from './sdk/composition-session.js';
+
+export * from './factory/graphics/spring-dynamics.js';
