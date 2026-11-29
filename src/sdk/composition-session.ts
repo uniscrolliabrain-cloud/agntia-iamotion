@@ -1,0 +1,38 @@
+import {z} from 'zod';
+import {CompositionGraphSchema,compileCompositionGraph} from '../factory/graphics/composition-graph.js';
+import {CompositionModulationSchema,compileCompositionModulation} from '../factory/graphics/composition-modulation.js';
+import {OpticalCompositionSchema,compileOpticalComposition} from '../factory/graphics/optical-compositor.js';
+import {createNonDestructiveRuntime,type EditInstrument} from './non-destructive-runtime.js';
+const Schema=z.strictObject({schemaVersion:z.literal(1),composition:CompositionGraphSchema,modulation:CompositionModulationSchema.optional(),optical:OpticalCompositionSchema.optional()});
+type State=z.infer<typeof CompositionGraphSchema>;
+type Authority={resources:ReadonlySet<string>;inputs:ReadonlySet<string>;sources:ReadonlySet<string>;masks:ReadonlySet<string>};
+const Transform=CompositionGraphSchema.shape.nodes.element.shape.transform.partial().strict();
+const Appearance=z.strictObject({opacity:z.number().finite().min(0).max(1).optional(),visible:z.boolean().optional(),order:z.number().int().min(0).max(4096).optional()});
+function instrument<P>(schema:z.ZodType<P>,apply:(n:State['nodes'][number],p:P)=>void):EditInstrument<State>{
+ return {validate(p){schema.parse(p);},apply(state,op){const n=state.nodes.find(n=>n.id===op.target);if(!n)throw Error('SESSION_TARGET_MISSING');apply(n,schema.parse(op.parameters));return state;}};
+}
+export function createCompositionSession(input:unknown,authority:Authority){
+ const spec=Schema.parse(input),auth={resources:new Set(authority.resources),inputs:new Set(authority.inputs),sources:new Set(authority.sources),masks:new Set(authority.masks)};
+ const optical=spec.optical?compileOpticalComposition(spec.optical,auth):undefined;
+ const ids=new Set(spec.composition.nodes.map(n=>n.id));
+ if(spec.optical)for(const l of spec.optical.layers)if(!ids.has(l.id))throw Error('SESSION_OPTICAL_NODE_MISSING');
+ const registry=new Map<string,EditInstrument<State>>([
+ ['transform',instrument(Transform,(n,p)=>{n.transform={...n.transform,...p};})],
+ ['appearance',instrument(Appearance,(n,p)=>{if(p.opacity!==undefined)n.opacity=p.opacity;if(p.visible!==undefined)n.visible=p.visible;if(p.order!==undefined)n.order=p.order;})]
+ ]);
+ function validate(state:State){compileCompositionGraph(state,auth.resources);if(spec.modulation)compileCompositionModulation(state,spec.modulation,auth);}
+ validate(spec.composition);
+ const edits=createNonDestructiveRuntime(spec.composition,ids,registry,validate);
+ function sample(timeMs:number,inputs:ReadonlyMap<string,number>=new Map(),revision?:number,opticalInput?:Parameters<NonNullable<typeof optical>['sample']>[0]){
+ if(!Number.isFinite(timeMs)||timeMs<0)throw Error('SESSION_INVALID_TIME');
+ const rev=revision??edits.snapshot().revision,state=edits.sample(rev);
+ const frame=spec.modulation?compileCompositionModulation(state,spec.modulation,auth).sample(timeMs,inputs):{nodes:compileCompositionGraph(state,auth.resources).nodes,signals:{}};
+ let color:ReturnType<NonNullable<typeof optical>['sample']>|undefined;
+ if(optical&&opticalInput&&spec.optical){const layout=structuredClone(spec.optical),byId=new Map(frame.nodes.map(n=>[n.id,n]));
+ // Local opacity is applied once per optical layer; inherited visibility suppresses hidden descendants.
+ for(const l of layout.layers){const n=byId.get(l.id)!;l.opacity*=n.world.visible?n.opacity:0;}
+ color=compileOpticalComposition(layout,auth).sample(opticalInput);}
+ return {revision:rev,timeMs,...frame,color};
+ }
+ return {commit:edits.commit,snapshot:edits.snapshot,sample,dispose:edits.dispose};
+}
