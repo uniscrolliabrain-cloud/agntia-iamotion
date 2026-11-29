@@ -1,17 +1,9 @@
 # Agntia IAMotion
 
-Motor de identidad visual dinámica para AgntiaPro. Hono, pnpm, TypeScript. LLM propone, sistema dispone.
+Factoría de identidad visual viva de AgntiaPro. Activos, motion, geometría, materiales y experiencias espaciales reproducibles. LLM propone, sistema dispone.
 
-Dos dominios igualmente importantes, separados en diseño y ejecución:
+**[Documentación canónica →](docs/README.md)**
 
-1. [Factoría audiovisual y comportamientos vivos](docs/01-motion-factory/README.md) — única fase activa.
-2. [Inteligencia estética y orquestación multisensorial](docs/02-sensory-intelligence/README.md) — visión reservada para después de certificar la primera.
+Fase 1 activa; fase 2 multisensorial diferida. Paquete privado `@agntia/motion`, TypeScript, Hono, Zod, pnpm.
 
-No implementar la segunda fase anticipadamente. La experiencia real con activos, contratos y renderizadores de la primera informará su diseño. No duplicar kernel ni Cognition de AgntiaPro. Este repositorio es público: nunca almacenar datos privados de clientes, credenciales ni telemetría personal aquí.
-
-Estado: implementación de fase 1 integrada en main; certificación y pruebas pendientes de verificación.
-
-
-## Rama canónica y política de integración
-
-`main` es la única rama activa y fuente de verdad. Las campañas `campaign/agntia-aesthetic-engineering` y `campaign/visual-knowledge-lab-execution` quedaron integradas íntegramente en `153e732d52353aa0b9c9f256300cc76a267b9741` y están archivadas mediante avisos en sus README. No desarrollar ni reintegrar esas ramas. Toda nueva campaña debe partir de main y finalizar con su trabajo útil integrado y verificado en main. No usar force-push ni descartar trabajo ajeno. Distinguir publicación de certificación mediante pruebas.
+Esta rama es candidata de integración; main es la versión publicada. No fusionar ni desplegar sin autorización. Ver [estado y pruebas](docs/06-engineering/README.md).
