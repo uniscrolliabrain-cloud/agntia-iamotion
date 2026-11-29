@@ -57,7 +57,7 @@ capabilityRegistry.push(...[
     "title": "Exhibit catalog",
     "description": "Read synthetic exhibit reference catalog",
     "source": "src/factory/spatial/exhibit-catalog.ts",
-    "symbol": "museumExhibitCatalog",
+    "symbol": "readMuseumExhibitCatalog",
     "requires": []
   },
   {
@@ -65,7 +65,7 @@ capabilityRegistry.push(...[
     "title": "Meta-app catalog",
     "description": "Read source-derived meta-app catalog",
     "source": "src/factory/spatial/meta-catalog.ts",
-    "symbol": "museumMetaCatalog",
+    "symbol": "readMuseumMetaCatalog",
     "requires": []
   },
   {
