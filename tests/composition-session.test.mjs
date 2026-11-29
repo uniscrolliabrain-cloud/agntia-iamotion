@@ -23,3 +23,10 @@ test('omitted optical ancestor still contributes opacity',()=>{
  input.optical.roots.push('parent');
  assert.throws(()=>createCompositionSession(input,auth),/SESSION_OPTICAL_HIERARCHY_MISMATCH/);
 });
+
+test('cached frames cannot mutate historical plans and disposal invalidates cache',()=>{
+ const s=createCompositionSession(spec,{resources:new Set(),inputs:new Set(),sources:new Set(['red']),masks:new Set()});
+ const frame=s.sample(0);frame.nodes[0].world.x=999;
+ assert.equal(s.sample(0).nodes[0].world.x,0);
+ s.dispose();assert.throws(()=>s.sample(0,new Map(),0),/EDIT_RUNTIME_CLOSED/);
+});
