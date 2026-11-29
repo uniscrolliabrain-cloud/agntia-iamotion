@@ -11,3 +11,15 @@ test('historical edits feed optical sampling',()=>{
  assert.throws(()=>s.commit({expectedRevision:1,edits:[{kind:'update',id:'fade',parameters:{opacity:2}}]}));
  assert.equal(s.snapshot().revision,1);
 });
+
+test('omitted optical ancestor still contributes opacity',()=>{
+ const input=structuredClone(spec),a=input.composition.nodes[0];
+ input.composition.nodes.push({...structuredClone(a),id:'parent',kind:'group',opacity:.5});
+ a.parentId='parent';
+ const auth={resources:new Set(),inputs:new Set(),sources:new Set(['red']),masks:new Set()};
+ const s=createCompositionSession(input,auth);
+ assert.deepEqual(s.sample(0,new Map(),0,{sources:new Map([['red',[1,0,0,1]]]),masks:new Map()}).color,[1,0,0,.5]);
+ input.optical.layers.push({id:'parent',kind:'group',children:[],opacity:1,blend:'normal'});
+ input.optical.roots.push('parent');
+ assert.throws(()=>createCompositionSession(input,auth),/SESSION_OPTICAL_HIERARCHY_MISMATCH/);
+});
