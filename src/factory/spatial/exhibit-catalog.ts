@@ -667,3 +667,5 @@ export const museumExhibitCatalog = {
     }
   ]
 } as const;
+
+export function readMuseumExhibitCatalog(){return structuredClone(museumExhibitCatalog);}
