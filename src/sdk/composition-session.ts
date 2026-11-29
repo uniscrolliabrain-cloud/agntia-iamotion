@@ -36,10 +36,19 @@ export function createCompositionSession(input:unknown,authority:Authority){
  function validate(state:State){compileCompositionGraph(state,auth.resources);if(spec.modulation)compileCompositionModulation(state,spec.modulation,auth);}
  validate(spec.composition);
  const edits=createNonDestructiveRuntime(spec.composition,ids,registry,validate);
+ const plans=new Map<number,{graph:ReturnType<typeof compileCompositionGraph>;modulation?:ReturnType<typeof compileCompositionModulation>}>();
+ function planFor(rev:number){
+  // Check lifecycle even on a cache hit.
+  edits.snapshot();
+  const cached=plans.get(rev);if(cached)return cached;
+  const state=edits.sample(rev),plan={graph:compileCompositionGraph(state,auth.resources),modulation:spec.modulation?compileCompositionModulation(state,spec.modulation,auth):undefined};
+  if(plans.size>=8)plans.delete(plans.keys().next().value!);
+  plans.set(rev,plan);return plan;
+ }
  function sample(timeMs:number,inputs:ReadonlyMap<string,number>=new Map(),revision?:number,opticalInput?:Parameters<NonNullable<typeof optical>['sample']>[0]){
  if(!Number.isFinite(timeMs)||timeMs<0)throw Error('SESSION_INVALID_TIME');
- const rev=revision??edits.snapshot().revision,state=edits.sample(rev);
- const frame=spec.modulation?compileCompositionModulation(state,spec.modulation,auth).sample(timeMs,inputs):{nodes:compileCompositionGraph(state,auth.resources).nodes,signals:{}};
+ const rev=revision??edits.snapshot().revision,plan=planFor(rev);
+ const frame=plan.modulation?plan.modulation.sample(timeMs,inputs):{nodes:structuredClone(plan.graph.nodes),signals:{}};
  let color:ReturnType<NonNullable<typeof optical>['sample']>|undefined;
  if(optical&&opticalInput&&spec.optical){const layout=structuredClone(spec.optical),byId=new Map(frame.nodes.map(n=>[n.id,n]));
  // Local opacity is applied once per optical layer; inherited visibility suppresses hidden descendants.
@@ -48,5 +57,5 @@ export function createCompositionSession(input:unknown,authority:Authority){
  color=compileOpticalComposition(layout,auth).sample(opticalInput);}
  return {revision:rev,timeMs,...frame,color};
  }
- return {commit:edits.commit,snapshot:edits.snapshot,sample,dispose:edits.dispose};
+ return {commit:edits.commit,snapshot:edits.snapshot,sample,dispose(){edits.dispose();plans.clear();}};
 }
