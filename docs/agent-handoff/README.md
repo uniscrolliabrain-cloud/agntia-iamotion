@@ -32,3 +32,6 @@ No se ejecutaron las pruebas nuevas desde este chat. No afirmar build verde. Lee
 
 ## Decisión vigente — congelación de capacidades
 C1: build, typecheck, tests, SDK instalable y auditoría de capacidades. Workflow runtime-consolidation.yml. C2: corregir fallos reales, contratos, límites y rollback. C3: integración de motores existentes y paridad incremental. C4: fixtures visuales y aceptación humana. C5: rendimiento y empaquetado. No desarrollar nuevos motores sin necesidad demostrada. Snapshot docs verificado por lectura de SOURCE-COMMIT.txt; tests canónicos limitados a tests/**/*.test.mjs para evitar ejecutar duplicados de recuperación. CI publicado, resultado aún no verificado.
+
+## C1 — evidencia CI
+Verify run 46207098613, job 141172192334, PR merge 3e04aac (head 2c5a8c4eef0904ba11323e1f0ea3f495d0bf6200): instalación, typecheck, build, build:knowledge (46 capacidades), tests, build:demo, audit:library y pipeline sintético superados. No equivale a certificación visual ni a verificación del workflow separado runtime-consolidation. Continuar C2 contratos y límites, sin ampliar capacidades.
