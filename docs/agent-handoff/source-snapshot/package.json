@@ -18,7 +18,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
     "build:demo": "vite build apps/ui-lab --base /agntia-iamotion/",
-    "test": "tsc -p tsconfig.json && node --test --test-isolation=none",
+    "test": "tsc -p tsconfig.json && node --test --test-isolation=none \"tests/**/*.test.mjs\"",
     "verify:install": "node lab/scripts/verify-install-tarball.mjs",
     "verify:capabilities": "node lab/scripts/audit-capabilities.mjs",
     "audit:library": "node lab/scripts/audit-baseline.mjs",
