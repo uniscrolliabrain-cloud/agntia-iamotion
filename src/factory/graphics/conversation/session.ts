@@ -21,6 +21,7 @@ export function createConversationCinematicSession(maxActive=64,registry?:Return
    if(plan.reducedMotion||!visible||plan.arrival.cues.length===0)dual.settle();
    return true;
   },
+  hasPendingArrival(){return arrival.hasPending();},
   tick(nowMs:number,reduced=false){
    guard();const result=arrival.sample(nowMs,reduced);
    const frames=new Map<string,DualFrame>();
