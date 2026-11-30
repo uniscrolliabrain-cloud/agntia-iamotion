@@ -1,0 +1,21 @@
+import {z} from 'zod';
+import {planCascade} from './temporal-core.js';
+const Id=z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/);
+const Artifact=z.strictObject({schemaVersion:z.literal(1),id:Id,version:z.number().int().positive().max(2147483647),roles:z.array(Id).min(1).max(32),durationMs:z.number().int().min(0).max(1200),staggerMs:z.number().int().min(0).max(200),budgetMs:z.number().int().min(0).max(1200),maxSlots:z.number().int().min(1).max(128)});
+type Artifact=z.infer<typeof Artifact>;
+export function createTemplateRegistry(inputs:readonly unknown[]){
+ if(inputs.length>256)throw Error('REGISTRY_CAPACITY');
+ const registry=new Map<string,Artifact>();
+ for(const input of inputs){
+ const a=Artifact.parse(input),key=a.id+'@'+a.version;
+ if(registry.has(key)||new Set(a.roles).size!==a.roles.length)throw Error('DUPLICATE_TEMPLATE');
+ registry.set(key,a);
+ }
+ return {bind(id:string,version:number,slots:readonly {id:string;role:string}[],reduced=false){
+ const a=registry.get(id+'@'+version);
+ const fallback=()=>({kind:'static' as const,slots:slots.map(s=>s.id)});
+ if(!a||reduced||slots.length>a.maxSlots||new Set(slots.map(s=>s.id)).size!==slots.length||slots.some(s=>!a.roles.includes(s.role)||!Id.safeParse(s.id).success))return fallback();
+ const p=planCascade(slots.length,a.durationMs,a.staggerMs,a.budgetMs);
+ return {kind:'compiled' as const,templateId:a.id,version:a.version,slots:slots.map(s=>s.id),timeline:p};
+ }};
+}
