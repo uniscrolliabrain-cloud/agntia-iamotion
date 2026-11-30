@@ -1,0 +1,3 @@
+# Gates M08
+Reloj virtual: DAG cíclico, pistas simultáneas, conflicto de canal, cancelación a mitad, retarget, deadline, N=0/1/1000, suspensión, cambio de preferencias, drift audiovisual, audio no autorizado, error de renderer. Fixtures semánticos: aprobación vencida, resultado unknown, confirmación tardía, corrección, replay y ráfaga de tokens.
+Invariantes: ninguna transición fabrica estado, ninguna pista bloquea lectura o controles, no hay reactivación de generación cancelada, fallback conserva información, prioridades deterministas, no reproducción de efectos externos. Medir desviación temporal, frames, coste, latencia y tasa de degradación frente a baseline. Pruebas humanas de comprensión y comodidad. Estado: diseño, no ejecución ni certificación.
