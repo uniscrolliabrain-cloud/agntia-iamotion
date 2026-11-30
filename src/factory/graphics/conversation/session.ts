@@ -1,4 +1,4 @@
-import {instantiateConversationTemplate} from './template-engine.js';
+import {instantiateConversationPlan} from './plan.js';
 import {createConversationOrchestrator} from './orchestrator.js';
 import {createDualRendering,type DualFrame} from './dual-rendering.js';
 import type {PerceptualField} from './perceptual-core.js';
@@ -10,7 +10,7 @@ export function createConversationCinematicSession(maxActive=64){
  return {
   admit(sceneId:string,generation:number,input:unknown,anchors:ReadonlyMap<string,number>,committedAtMs:number,visible=true){
    guard();
-   const plan=instantiateConversationTemplate(input);
+   const plan=instantiateConversationPlan(input);
    const dual=createDualRendering(sceneId,generation,plan.discovery.map(s=>{const anchor=anchors.get(s.slot);if(anchor===undefined)throw Error('MISSING_ANCHOR');return {...s,anchor};}));
    if(!arrival.admit({sceneId,generation,committedAtMs,visible,cues:plan.arrival.cues}))return false;
    entries.set(sceneId,{generation,dual,reduced:plan.reducedMotion});
@@ -20,9 +20,11 @@ export function createConversationCinematicSession(maxActive=64){
   tick(nowMs:number,reduced=false){
    guard();const result=arrival.sample(nowMs,reduced);
    const frames=new Map<string,DualFrame>();
+   const byScene=new Map<string,typeof result.samples>();
+   for(const sample of result.samples){const group=byScene.get(sample.sceneId);if(group)group.push(sample);else byScene.set(sample.sceneId,[sample]);}
    for(const [id,e] of entries){
     if(reduced||e.reduced){e.dual.settle();arrival.cancel(id,e.generation);}
-    else e.dual.arrival(result.samples.filter(s=>s.sceneId===id));
+    else e.dual.arrival(byScene.get(id)??[]);
     frames.set(id,e.dual.snapshot());
    }
    return {frames,degradedScenes:result.degradedScenes};
