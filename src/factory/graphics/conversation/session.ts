@@ -22,18 +22,20 @@ export function createConversationCinematicSession(maxActive=64,registry?:Return
    return true;
   },
   hasPendingArrival(){return arrival.hasPending();},
-  tick(nowMs:number,reduced=false){
+  tick(nowMs:number,reduced=false,changedOnly=false){
    guard();const result=arrival.sample(nowMs,reduced);
    const frames=new Map<string,DualFrame>();
    const byScene=new Map<string,typeof result.samples>();
    for(const sample of result.samples){const group=byScene.get(sample.sceneId);if(group)group.push(sample);else byScene.set(sample.sceneId,[sample]);}
-   for(const [id,e] of entries){
+   const selected=changedOnly&&!reduced?byScene.keys():entries.keys();
+   for(const id of selected){const e=entries.get(id);if(!e)continue;
     if(reduced||e.reduced){e.dual.settle();arrival.cancel(id,e.generation);}
     else e.dual.arrival(byScene.get(id)??[]);
     frames.set(id,e.dual.snapshot());
    }
    return {frames,degradedScenes:result.degradedScenes};
   },
+  snapshot(sceneId:string,generation:number){guard();const e=entries.get(sceneId);return e?.generation===generation?e.dual.snapshot():null;},
   discover(sceneId:string,generation:number,viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>){
    guard();const e=entries.get(sceneId);if(!e||e.generation!==generation)return null;
    const frame=e.dual.discover(viewportTop,viewportHeight,field,blend,stable||e.reduced,anchors);
