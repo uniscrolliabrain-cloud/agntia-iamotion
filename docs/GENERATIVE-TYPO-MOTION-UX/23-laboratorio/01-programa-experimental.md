@@ -1,0 +1,4 @@
+# Laboratorio de experimentación
+Escenarios: streaming de prosa, código y tabla; rename; inserción de evidencia; actualización KPI; cambio responsive; cancelación; reconexión; resultado unknown; formulario editado durante patch. Datos sintéticos versionados.
+Comparar estático vs motion mínimo vs expresivo, manteniendo contenido y tarea iguales. Aleatorizar orden cuando sea viable, registrar dispositivo y preferencias explícitas, medir comprensión, errores, tiempo, comodidad y latencia. No inferir emociones ni recolectar texto privado. Separar benchmark automatizado de estudio humano; tamaño muestral y análisis se definen antes de reclutar.
+Salida por receta: fixture, plan, captura o vídeo cuando proceda, métricas, observaciones y decisión conservar/ajustar/retirar. No seleccionar variante por estética solamente. Los demos del chat son ilustraciones, no activos certificados.
