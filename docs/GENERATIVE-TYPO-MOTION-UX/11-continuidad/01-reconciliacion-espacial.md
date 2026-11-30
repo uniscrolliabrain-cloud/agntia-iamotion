@@ -1,0 +1,5 @@
+# Continuidad óptica y espacial
+Identidad semántica, identidad de componente y geometría son capas distintas. blockId estable; patch de datos no remonta controles. Guardar estado local por mensaje/revisión/bloque y limpiar al cerrar sesión o invalidar contexto.
+FLIP opcional: medir First, aplicar Last, calcular Invert y animar Play. Solo para cambios espaciales acotados, sin selección activa y con reduced motion desactivado. No animar todo el documento. Si cambia identidad semántica, no simular continuidad falsa.
+Ancla de scroll: registrar bloque visible y offset; tras commit restaurar cuando corresponda. Auto-follow únicamente cerca del final y sin interacción manual. Evitar doble compensación con scroll anchoring nativo. Imágenes y gráficos reservan dimensiones conocidas; desconocidas usan fallback sin grandes saltos.
+Foco: conservar elemento por clave; si desaparece, devolver foco a contexto lógico cuando sea necesario. No enfocar automáticamente contenido nuevo. Diálogos gestionan foco y retorno. Estado de formulario no se sobrescribe por patches salvo conflicto explícito.
