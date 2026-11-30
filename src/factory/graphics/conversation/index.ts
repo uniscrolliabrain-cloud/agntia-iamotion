@@ -10,3 +10,5 @@ export {createConversationCinematicSession} from './session.js';
 export {createConversationBrowserAdapter} from './browser-adapter.js';
 export {effectPresets,sampleConversationEffect} from './effects.js';
 export {planInterblockContinuity} from './interblock.js';
+export {instantiateConversationPlan,type ConversationPlan} from './plan.js';
+export {createTemplateRegistry} from './template-registry.js';
