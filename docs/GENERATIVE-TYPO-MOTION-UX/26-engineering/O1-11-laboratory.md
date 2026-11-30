@@ -1,0 +1,2 @@
+# Synthetic conversation laboratory
+Six families, 3/12/40/128 slots, normal/static profiles, deterministic commit sequence and reversible scroll trace. Fixtures are pure data and compilation exercises, not a browser benchmark. Keep authoring and fixture generation outside production bundle. Next: integrate exact-version precompiled artifacts, browser fixtures, measure static baseline vs motion, and verify scheduler gaps, focus, geometry and cleanup. No test execution or performance certification yet.
