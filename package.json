@@ -5,11 +5,17 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./conversation": {
+      "types": "./dist/factory/graphics/conversation/index.d.ts",
+      "default": "./dist/factory/graphics/conversation/index.js"
+    },
+    "./conversation/ornamental.css": "./src/factory/graphics/conversation/ornamental.css"
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "src/factory/graphics/conversation/ornamental.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -40,7 +46,8 @@
     "smoke:graphics-knowledge": "node lab/scripts/smoke-graphics-knowledge.mjs",
     "encode:studio": "bash lab/scripts/encode-studio-presentation.sh",
     "smoke:host-api": "node lab/scripts/smoke-local-host.mjs",
-    "build:knowledge": "node scripts/build-living-skill.mjs"
+    "build:knowledge": "node scripts/build-living-skill.mjs",
+    "test:conversation": "pnpm build && node --test --test-isolation=none test/conversation-*.test.mjs"
   },
   "dependencies": {
     "hono": "^4.0.0",
