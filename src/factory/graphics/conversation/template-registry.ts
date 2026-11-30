@@ -5,17 +5,17 @@ const Artifact=z.strictObject({schemaVersion:z.literal(1),id:Id,version:z.number
 type Artifact=z.infer<typeof Artifact>;
 export function createTemplateRegistry(inputs:readonly unknown[]){
  if(inputs.length>256)throw Error('REGISTRY_CAPACITY');
- const registry=new Map<string,Artifact>();
+ const registry=new Map<string,{artifact:Artifact;timelines:ReturnType<typeof planCascade>[]}>();
  for(const input of inputs){
  const a=Artifact.parse(input),key=a.id+'@'+a.version;
  if(registry.has(key)||new Set(a.roles).size!==a.roles.length)throw Error('DUPLICATE_TEMPLATE');
- registry.set(key,a);
+ registry.set(key,{artifact:a,timelines:Array.from({length:a.maxSlots+1},(_,n)=>planCascade(n,a.durationMs,a.staggerMs,a.budgetMs))});
  }
  return {bind(id:string,version:number,slots:readonly {id:string;role:string}[],reduced=false){
- const a=registry.get(id+'@'+version);
+ const entry=registry.get(id+'@'+version),a=entry?.artifact;
  const fallback=()=>({kind:'static' as const,slots:slots.map(s=>s.id)});
  if(!a||reduced||slots.length>a.maxSlots||new Set(slots.map(s=>s.id)).size!==slots.length||slots.some(s=>!a.roles.includes(s.role)||!Id.safeParse(s.id).success))return fallback();
- const p=planCascade(slots.length,a.durationMs,a.staggerMs,a.budgetMs);
+ const p=structuredClone(entry!.timelines[slots.length]);
  return {kind:'compiled' as const,templateId:a.id,version:a.version,slots:slots.map(s=>s.id),timeline:p};
  }};
 }
