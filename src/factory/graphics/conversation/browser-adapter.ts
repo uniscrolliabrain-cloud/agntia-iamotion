@@ -12,6 +12,8 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  const session=createConversationCinematicSession(64,registry),bindings=new Map<string,Binding>();
  const media=win.matchMedia('(prefers-reduced-motion: reduce)');
  let raf:number|null=null,disposed=false,dirty=false,scrolling=false;
+ const initial=new Set<string>();
+ const owners=new WeakMap<HTMLElement,string>();
  const written=new WeakMap<HTMLElement,Map<string,string>>();
  const write=(el:HTMLElement,p:string,v:string)=>{let cache=written.get(el);if(!cache){cache=new Map();written.set(el,cache);}if(cache.get(p)===v)return;el.style.setProperty(p,v);cache.set(p,v);};
  const clear=(b:Binding)=>{for(const el of b.slots.values()){for(const p of properties)el.style.removeProperty('--ag-conversation-'+p);written.delete(el);}};
@@ -23,14 +25,14 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
   const rect=root.getBoundingClientRect(),top=Math.max(0,rect.top+root.clientTop),bottom=Math.min(win!.innerHeight,rect.top+root.clientTop+root.clientHeight),height=bottom-top;
   if(scrolling){for(const b of bindings.values())b.discovery=true;scrolling=false;}
   const pendingDraws:{binding:Binding;frame:DualFrame}[]=[];
-  const result=session.tick(Math.max(now,win!.performance.now()),media.matches);
+  const result=session.tick(Math.max(now,win!.performance.now()),media.matches,true);
   for(const [id,b] of bindings){
    if(b.discovery&&height>0&&(dirty||media.matches)){
     const f=session.discover(id,b.generation,top,height,field,1,media.matches,geometry(b.slots));if(f)pendingDraws.push({binding:b,frame:f});
-   }else{const f=result.frames.get(id);if(f)draw(b,f);}
+   }else{const f=result.frames.get(id)??(initial.has(id)?session.snapshot(id,b.generation):null);if(f)pendingDraws.push({binding:b,frame:f});}
   }
   for(const item of pendingDraws)draw(item.binding,item.frame);
-  dirty=false;
+  initial.clear();dirty=false;
   if(session.hasPendingArrival())request();
  }
  const onScroll=()=>{scrolling=true;dirty=true;request();};
@@ -42,15 +44,15 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
    if(disposed)throw Error('ADAPTER_DISPOSED');
    const sample=compileConversationEffect(typeof preset==='string'?effectPresets[preset]:preset);
    const copy=new Map(slots);if(new Set(copy.values()).size!==copy.size)throw Error('DUPLICATE_ELEMENT');
-   for(const [other,b] of bindings)if(other!==id&&[...b.slots.values()].some(el=>[...copy.values()].includes(el)))throw Error('ELEMENT_ALREADY_BOUND');
+   for(const el of copy.values()){const owner=owners.get(el);if(owner!==undefined&&owner!==id)throw Error('ELEMENT_ALREADY_BOUND');}
    if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
    const anchors=geometry(copy),rect=root.getBoundingClientRect();
    const visible=[...copy.values()].some(el=>{const r=el.getBoundingClientRect();return r.bottom>Math.max(0,rect.top)&&r.top<Math.min(win.innerHeight,rect.bottom);});
    if(!session.admit(id,generation,input,anchors,win.performance.now(),visible))return false;
-   const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values())observer?.unobserve(el);}
-   bindings.set(id,{generation,slots:copy,discovery:false,sample});for(const el of copy.values())observer?.observe(el);request();return true;
+   const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values()){observer?.unobserve(el);owners.delete(el);}}
+   bindings.set(id,{generation,slots:copy,discovery:false,sample});for(const el of copy.values()){owners.set(el,id);observer?.observe(el);}initial.add(id);request();return true;
   },
-  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values())observer?.unobserve(el);bindings.delete(id);return true;},
-  dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();for(const b of bindings.values())clear(b);bindings.clear();session.dispose();}
+  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values()){observer?.unobserve(el);owners.delete(el);}initial.delete(id);bindings.delete(id);return true;},
+  dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();for(const b of bindings.values())clear(b);bindings.clear();initial.clear();session.dispose();}
  };
 }
