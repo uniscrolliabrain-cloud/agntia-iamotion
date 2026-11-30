@@ -6,7 +6,8 @@ import type {PerceptualField} from './perceptual-core.js';
 type Binding={generation:number;slots:Map<string,HTMLElement>;discovery:boolean;sample:ReturnType<typeof compileConversationEffect>};
 const properties=['ornamental-opacity','translate-y','connection-progress','light-intensity','effect-opacity','effect-lift','effect-scale','effect-light'] as const;
 /** Only writes scoped custom properties. Host CSS must apply them to ornamental layers, never essential content. */
-export function createConversationBrowserAdapter(root:HTMLElement,field:PerceptualField={top:.15,bottom:.15},registry?:ReturnType<typeof createTemplateRegistry>){
+export function createConversationBrowserAdapter(root:HTMLElement,field:PerceptualField={top:.15,bottom:.15},registry?:ReturnType<typeof createTemplateRegistry>,scrollIntensity=1){
+ if(!Number.isFinite(scrollIntensity)||scrollIntensity<0||scrollIntensity>1)throw Error('INVALID_SCROLL_INTENSITY');
  const win=root.ownerDocument.defaultView;if(!win)throw Error('MISSING_WINDOW');
  const session=createConversationCinematicSession(64,registry),bindings=new Map<string,Binding>();
  const media=win.matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,7 +15,7 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  const written=new WeakMap<HTMLElement,Map<string,string>>();
  const write=(el:HTMLElement,p:string,v:string)=>{let cache=written.get(el);if(!cache){cache=new Map();written.set(el,cache);}if(cache.get(p)===v)return;el.style.setProperty(p,v);cache.set(p,v);};
  const clear=(b:Binding)=>{for(const el of b.slots.values()){for(const p of properties)el.style.removeProperty('--ag-conversation-'+p);written.delete(el);}};
- const draw=(b:Binding,f:DualFrame)=>{for(const s of f.samples){const el=b.slots.get(s.slot);if(el&&root.contains(el)&&s.generation===b.generation){write(el,'--ag-conversation-'+s.property,String(s.progress));if(s.property==='ornamental-opacity'){const e=b.sample(s.progress,media.matches||f.owner==='static');write(el,'--ag-conversation-effect-opacity',String(e.ornamentalOpacity));write(el,'--ag-conversation-effect-lift',e.translateYPx+'px');write(el,'--ag-conversation-effect-scale',String(e.scale));write(el,'--ag-conversation-effect-light',String(e.lightIntensity));}}}};
+ const draw=(b:Binding,f:DualFrame)=>{for(const s of f.samples){const el=b.slots.get(s.slot);if(el&&root.contains(el)&&s.generation===b.generation){write(el,'--ag-conversation-'+s.property,String(s.progress));if(s.property==='ornamental-opacity'){const e=b.sample(f.owner==='discovery'?1-(1-s.progress)*scrollIntensity:s.progress,media.matches||f.owner==='static');write(el,'--ag-conversation-effect-opacity',String(e.ornamentalOpacity));write(el,'--ag-conversation-effect-lift',e.translateYPx+'px');write(el,'--ag-conversation-effect-scale',String(e.scale));write(el,'--ag-conversation-effect-light',String(e.lightIntensity));}}}};
  const geometry=(slots:Map<string,HTMLElement>)=>new Map([...slots].map(([id,el])=>{const r=el.getBoundingClientRect();return [id,r.top+r.height/2] as const;}));
  function request(){if(!disposed&&raf===null)raf=win!.requestAnimationFrame(frame);}
  function frame(now:number){
@@ -37,9 +38,9 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  root.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('resize',onResize);media.addEventListener('change',onResize);
  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(onResize);observer?.observe(root);
  return {
-  admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']='ceramic-editorial'){
+  admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']|EffectPreset='ceramic-editorial'){
    if(disposed)throw Error('ADAPTER_DISPOSED');
-   const sample=compileConversationEffect(effectPresets[preset]);
+   const sample=compileConversationEffect(typeof preset==='string'?effectPresets[preset]:preset);
    const copy=new Map(slots);if(new Set(copy.values()).size!==copy.size)throw Error('DUPLICATE_ELEMENT');
    for(const [other,b] of bindings)if(other!==id&&[...b.slots.values()].some(el=>[...copy.values()].includes(el)))throw Error('ELEMENT_ALREADY_BOUND');
    if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
