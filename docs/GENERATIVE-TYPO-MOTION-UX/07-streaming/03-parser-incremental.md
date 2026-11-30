@@ -1,0 +1,10 @@
+# Parser incremental y fronteras de estabilidad
+## Capas
+Decoder UTF-8 streaming con política explícita de secuencia inválida; segmentador Unicode UAX29; lexer contextual; parser de bloques; parser inline; normalizador AST; proyección segura. Los límites de token del modelo no tienen autoridad sintáctica.
+Estados de bloque: plain, heading, list, quote, fence, tableCandidate, table, structured. Estados inline: text, escape, codeSpan, linkCandidate, emphasisCandidate. Usar pila acotada para anidamiento. Markdown completo no es necesariamente prefijo-estable: referencias tardías, delimitadores y tablas pueden reinterpretar texto anterior. Definir dialecto incremental restringido y fallback literal; no prometer equivalencia visual con CommonMark arbitrario.
+## Algoritmo
+Por delta: decodificar; añadir a sufijo; avanzar lexer desde checkpoint; identificar frontera segura; construir AST provisional; validar límites y tipos; emitir prefijo estable; conservar estado residual. Evitar reparsear mensaje entero por token: checkpoints por bloque, invalidación localizada, presupuesto de trabajo por tick. Para grafemas con marcas combinantes tardías mantener cola final acotada; si excede límite aplicar política explícita de sustitución o texto literal sin perder fuente canónica.
+## Casos
+Fence incompleto: mostrar código provisional como texto escapado, sin ejecución. Tabla: confirmar cabecera y separador; validar filas y columnas antes de publicar; si falla, fallback. Enlace: no activar hasta validar URL y protocolo. HTML remoto: texto escapado. Matemática: retener delimitador ambiguo dentro de presupuesto, renderizar con motor seguro. Bidi: preservar dirección semántica y aislar valores interpolados.
+## Complejidad
+Objetivo amortizado O(n) en texto simple; estructuras ambiguas pueden exigir trabajo adicional acotado. Limitar profundidad, tamaño de bloque y número de nodos; ante exceso publicar texto seguro por partes. Nunca descartar contenido silenciosamente. Probar particiones arbitrarias y comparar texto canónico final con fuente.
