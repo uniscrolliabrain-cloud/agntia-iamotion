@@ -1,0 +1,12 @@
+/* Apply only to dedicated decorative children, never semantic content or controls. */
+.ag-conversation-ornament {
+ opacity: var(--ag-conversation-effect-opacity,1);
+ transform: translateY(var(--ag-conversation-effect-lift,0px)) scale(var(--ag-conversation-effect-scale,1));
+}
+.ag-conversation-light { opacity: var(--ag-conversation-effect-light,0); }
+.ag-conversation-connection { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--ag-conversation-connection-progress,1)); }
+@media (prefers-reduced-motion: reduce) {
+ .ag-conversation-ornament { opacity:1; transform:none; }
+ .ag-conversation-light { opacity:0; }
+ .ag-conversation-connection { stroke-dashoffset:0; }
+}
