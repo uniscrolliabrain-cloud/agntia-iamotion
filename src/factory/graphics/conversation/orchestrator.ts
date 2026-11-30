@@ -54,6 +54,7 @@ export function createConversationOrchestrator(maxActive=64){
   for(const s of [...samples,...settled])output.set(JSON.stringify([s.sceneId,s.slot,s.property]),s);
   return {samples:[...output.values()],degradedScenes:[...degraded]};
  },
+ hasPending(){return scenes.size>0;},
  reset(){scenes.clear();revisions.clear();lastTime=-Infinity;}
  };
 }
