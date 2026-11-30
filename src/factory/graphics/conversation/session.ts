@@ -1,0 +1,41 @@
+import {instantiateConversationTemplate} from './template-engine.js';
+import {createConversationOrchestrator} from './orchestrator.js';
+import {createDualRendering,type DualFrame} from './dual-rendering.js';
+import type {PerceptualField} from './perceptual-core.js';
+type Entry={generation:number;dual:ReturnType<typeof createDualRendering>;reduced:boolean};
+export function createConversationCinematicSession(maxActive=64){
+ const arrival=createConversationOrchestrator(maxActive), entries=new Map<string,Entry>();
+ let disposed=false;
+ const guard=()=>{if(disposed)throw Error('SESSION_DISPOSED');};
+ return {
+  admit(sceneId:string,generation:number,input:unknown,anchors:ReadonlyMap<string,number>,committedAtMs:number,visible=true){
+   guard();
+   const plan=instantiateConversationTemplate(input);
+   const dual=createDualRendering(sceneId,generation,plan.discovery.map(s=>{const anchor=anchors.get(s.slot);if(anchor===undefined)throw Error('MISSING_ANCHOR');return {...s,anchor};}));
+   if(!arrival.admit({sceneId,generation,committedAtMs,visible,cues:plan.arrival.cues}))return false;
+   entries.set(sceneId,{generation,dual,reduced:plan.reducedMotion});
+   if(plan.reducedMotion||!visible||plan.arrival.cues.length===0)dual.settle();
+   return true;
+  },
+  tick(nowMs:number,reduced=false){
+   guard();const result=arrival.sample(nowMs,reduced);
+   const frames=new Map<string,DualFrame>();
+   for(const [id,e] of entries){
+    if(reduced||e.reduced){e.dual.settle();arrival.cancel(id,e.generation);}
+    else e.dual.arrival(result.samples.filter(s=>s.sceneId===id));
+    frames.set(id,e.dual.snapshot());
+   }
+   return {frames,degradedScenes:result.degradedScenes};
+  },
+  discover(sceneId:string,generation:number,viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>){
+   guard();const e=entries.get(sceneId);if(!e||e.generation!==generation)return null;
+   const frame=e.dual.discover(viewportTop,viewportHeight,field,blend,stable||e.reduced,anchors);
+   arrival.cancel(sceneId,generation);return frame;
+  },
+  remove(sceneId:string,generation:number){
+   guard();const e=entries.get(sceneId);if(!e||e.generation!==generation)return false;
+   arrival.cancel(sceneId,generation);entries.delete(sceneId);return true;
+  },
+  dispose(){if(disposed)return;disposed=true;entries.clear();arrival.reset();}
+ };
+}
