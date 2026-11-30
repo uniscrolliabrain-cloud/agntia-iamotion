@@ -1,0 +1,2 @@
+# Browser adapter alpha
+Adapter DOM scoped to root, requestAnimationFrame, scroll/resize, ResizeObserver, reduced motion, cleanup. Writes only --ag-conversation-* custom properties; host must bind to ornamental layers, never essential text or controls. No production integration. Current discovery uses immediate handoff and center anchors; tall blocks, nested scroll, delayed cues, frame scheduling gaps, shared element ownership, focus override and velocity-aware blend require further work and browser fixtures. No browser tests executed. Do not certify.
