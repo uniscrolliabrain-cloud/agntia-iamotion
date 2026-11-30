@@ -1,0 +1,46 @@
+import {createConversationCinematicSession} from './session.js';
+import type {DualFrame} from './dual-rendering.js';
+import type {PerceptualField} from './perceptual-core.js';
+type Binding={generation:number;slots:Map<string,HTMLElement>;discovery:boolean};
+const properties=['ornamental-opacity','translate-y','connection-progress','light-intensity'] as const;
+/** Only writes scoped custom properties. Host CSS must apply them to ornamental layers, never essential content. */
+export function createConversationBrowserAdapter(root:HTMLElement,field:PerceptualField={top:.15,bottom:.15}){
+ const win=root.ownerDocument.defaultView;if(!win)throw Error('MISSING_WINDOW');
+ const session=createConversationCinematicSession(),bindings=new Map<string,Binding>();
+ const media=win.matchMedia('(prefers-reduced-motion: reduce)');
+ let raf:number|null=null,disposed=false,dirty=false,scrolling=false;
+ const clear=(b:Binding)=>{for(const el of b.slots.values())for(const p of properties)el.style.removeProperty('--ag-conversation-'+p);};
+ const draw=(b:Binding,f:DualFrame)=>{for(const s of f.samples){const el=b.slots.get(s.slot);if(el&&root.contains(el)&&s.generation===b.generation)el.style.setProperty('--ag-conversation-'+s.property,String(s.progress));}};
+ const geometry=(slots:Map<string,HTMLElement>)=>new Map([...slots].map(([id,el])=>{const r=el.getBoundingClientRect();return [id,r.top+r.height/2] as const;}));
+ function request(){if(!disposed&&raf===null)raf=win!.requestAnimationFrame(frame);}
+ function frame(now:number){
+  raf=null;if(disposed)return;
+  const rect=root.getBoundingClientRect(),top=Math.max(0,rect.top+root.clientTop),bottom=Math.min(win!.innerHeight,rect.top+root.clientTop+root.clientHeight),height=bottom-top;
+  if(scrolling){for(const b of bindings.values())b.discovery=true;scrolling=false;}
+  const result=session.tick(now,media.matches);
+  for(const [id,b] of bindings){
+   if(b.discovery&&height>0&&(dirty||media.matches)){
+    const f=session.discover(id,b.generation,top,height,field,1,media.matches,geometry(b.slots));if(f)draw(b,f);
+   }else{const f=result.frames.get(id);if(f)draw(b,f);}
+  }
+  dirty=false;
+  if([...result.frames.values()].some(f=>f.owner==='arrival'&&f.samples.some(s=>s.progress<1)))request();
+ }
+ const onScroll=()=>{scrolling=true;dirty=true;request();};
+ const onResize=()=>{dirty=true;request();};
+ root.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('resize',onResize);media.addEventListener('change',onResize);
+ const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(onResize);observer?.observe(root);
+ return {
+  admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>){
+   if(disposed)throw Error('ADAPTER_DISPOSED');
+   const copy=new Map(slots);if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
+   const anchors=geometry(copy),rect=root.getBoundingClientRect();
+   const visible=[...copy.values()].some(el=>{const r=el.getBoundingClientRect();return r.bottom>Math.max(0,rect.top)&&r.top<Math.min(win.innerHeight,rect.bottom);});
+   if(!session.admit(id,generation,input,anchors,win.performance.now(),visible))return false;
+   const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values())observer?.unobserve(el);}
+   bindings.set(id,{generation,slots:copy,discovery:false});for(const el of copy.values())observer?.observe(el);request();return true;
+  },
+  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values())observer?.unobserve(el);bindings.delete(id);return true;},
+  dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();for(const b of bindings.values())clear(b);bindings.clear();session.dispose();}
+ };
+}
