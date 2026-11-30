@@ -1,0 +1,6 @@
+# Scheduler central — diseño
+Separar scheduler de publicación semántica (Presenter) y scheduler de efectos (IAMotion). No crear autoridad operativa paralela al runtime.
+Entrada: plan validado, clock, viewport, preferences, budget, currentVisualState. Salida: comandos visuales normalizados y recibos locales de ejecución visual; nunca recibos de efectos empresariales.
+Estados de pista: scheduled, active, settled, cancelled, degraded, failed. Terminales no reabren; retarget crea nueva generación. Heap por instante de inicio y prioridad; índice por scope y canal para cancelación/conflictos. Procesar vencidos por lote con límite de trabajo; ceder al navegador. requestAnimationFrame para visuales, reloj virtual en pruebas. No depender de setTimeout para precisión de frames.
+Pseudocódigo: tick(now): reconcilePreferences(); drainDueWithinBudget(); resolveConflicts(); sampleActive(now); commitVisualBatch(); settleExpired(); scheduleNextFrameIfNeeded(). La publicación textual no espera tick de efectos.
+Presupuestos: máximo de pistas activas, nodos, coste de pintura, edad de cola y memoria; valores pendientes de benchmark. Degradación: eliminar ambiente → reducir stagger → eliminar transformaciones costosas → estático. Nunca descartar datos. Telemetría: planVersion, latency, cancelled, degraded, drift, frameCost; sin contenido privado.
