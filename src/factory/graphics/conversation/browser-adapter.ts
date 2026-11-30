@@ -11,22 +11,26 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  const session=createConversationCinematicSession(64,registry),bindings=new Map<string,Binding>();
  const media=win.matchMedia('(prefers-reduced-motion: reduce)');
  let raf:number|null=null,disposed=false,dirty=false,scrolling=false;
- const clear=(b:Binding)=>{for(const el of b.slots.values())for(const p of properties)el.style.removeProperty('--ag-conversation-'+p);};
- const draw=(b:Binding,f:DualFrame)=>{for(const s of f.samples){const el=b.slots.get(s.slot);if(el&&root.contains(el)&&s.generation===b.generation){el.style.setProperty('--ag-conversation-'+s.property,String(s.progress));if(s.property==='ornamental-opacity'){const e=b.sample(s.progress,media.matches||f.owner==='static');el.style.setProperty('--ag-conversation-effect-opacity',String(e.ornamentalOpacity));el.style.setProperty('--ag-conversation-effect-lift',e.translateYPx+'px');el.style.setProperty('--ag-conversation-effect-scale',String(e.scale));el.style.setProperty('--ag-conversation-effect-light',String(e.lightIntensity));}}}};
+ const written=new WeakMap<HTMLElement,Map<string,string>>();
+ const write=(el:HTMLElement,p:string,v:string)=>{let cache=written.get(el);if(!cache){cache=new Map();written.set(el,cache);}if(cache.get(p)===v)return;el.style.setProperty(p,v);cache.set(p,v);};
+ const clear=(b:Binding)=>{for(const el of b.slots.values()){for(const p of properties)el.style.removeProperty('--ag-conversation-'+p);written.delete(el);}};
+ const draw=(b:Binding,f:DualFrame)=>{for(const s of f.samples){const el=b.slots.get(s.slot);if(el&&root.contains(el)&&s.generation===b.generation){write(el,'--ag-conversation-'+s.property,String(s.progress));if(s.property==='ornamental-opacity'){const e=b.sample(s.progress,media.matches||f.owner==='static');write(el,'--ag-conversation-effect-opacity',String(e.ornamentalOpacity));write(el,'--ag-conversation-effect-lift',e.translateYPx+'px');write(el,'--ag-conversation-effect-scale',String(e.scale));write(el,'--ag-conversation-effect-light',String(e.lightIntensity));}}}};
  const geometry=(slots:Map<string,HTMLElement>)=>new Map([...slots].map(([id,el])=>{const r=el.getBoundingClientRect();return [id,r.top+r.height/2] as const;}));
  function request(){if(!disposed&&raf===null)raf=win!.requestAnimationFrame(frame);}
  function frame(now:number){
   raf=null;if(disposed)return;
   const rect=root.getBoundingClientRect(),top=Math.max(0,rect.top+root.clientTop),bottom=Math.min(win!.innerHeight,rect.top+root.clientTop+root.clientHeight),height=bottom-top;
   if(scrolling){for(const b of bindings.values())b.discovery=true;scrolling=false;}
-  const result=session.tick(now,media.matches);
+  const pendingDraws:{binding:Binding;frame:DualFrame}[]=[];
+  const result=session.tick(Math.max(now,win!.performance.now()),media.matches);
   for(const [id,b] of bindings){
    if(b.discovery&&height>0&&(dirty||media.matches)){
-    const f=session.discover(id,b.generation,top,height,field,1,media.matches,geometry(b.slots));if(f)draw(b,f);
+    const f=session.discover(id,b.generation,top,height,field,1,media.matches,geometry(b.slots));if(f)pendingDraws.push({binding:b,frame:f});
    }else{const f=result.frames.get(id);if(f)draw(b,f);}
   }
+  for(const item of pendingDraws)draw(item.binding,item.frame);
   dirty=false;
-  if([...result.frames.values()].some(f=>f.owner==='arrival'&&f.samples.some(s=>s.progress<1)))request();
+  if(session.hasPendingArrival())request();
  }
  const onScroll=()=>{scrolling=true;dirty=true;request();};
  const onResize=()=>{dirty=true;request();};
@@ -36,7 +40,9 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
   admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']='ceramic-editorial'){
    if(disposed)throw Error('ADAPTER_DISPOSED');
    const sample=compileConversationEffect(effectPresets[preset]);
-   const copy=new Map(slots);if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
+   const copy=new Map(slots);if(new Set(copy.values()).size!==copy.size)throw Error('DUPLICATE_ELEMENT');
+   for(const [other,b] of bindings)if(other!==id&&[...b.slots.values()].some(el=>[...copy.values()].includes(el)))throw Error('ELEMENT_ALREADY_BOUND');
+   if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
    const anchors=geometry(copy),rect=root.getBoundingClientRect();
    const visible=[...copy.values()].some(el=>{const r=el.getBoundingClientRect();return r.bottom>Math.max(0,rect.top)&&r.top<Math.min(win.innerHeight,rect.bottom);});
    if(!session.admit(id,generation,input,anchors,win.performance.now(),visible))return false;
