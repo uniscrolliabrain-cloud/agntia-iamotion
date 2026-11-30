@@ -1,0 +1,3 @@
+# Gates y patchsets
+Extiende I03 DAG/compilador, I04 scheduler, I05 browser, I06 catálogo, A04 reconciliación y A06 lab. Inventario I00/A00 previo a rutas reales. Gates: aciclicidad; propiedad única; equivalencia semántica dual; continuidad de prefijo; dependencias de conexiones; cancelación y retarget; scroll inverso; foco y selección; reduced motion; fallback; presupuesto y frame cost; no replay de estados operativos. Fixtures con reloj virtual, snapshots y trazas; revisión artística humana separada de pruebas automáticas.
+C03 especifica arquitectura y ejemplos, no implementa código ni certifica estética. C04 debe convertir estas partituras en familias paramétricas versionadas, con slots, reglas de densidad y variantes de dirección artística.
