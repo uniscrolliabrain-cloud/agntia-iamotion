@@ -1,16 +1,20 @@
+import {bindPrecompiledPlan} from './precompiled-plan.js';
+import type {createTemplateRegistry} from './template-registry.js';
 import {instantiateConversationPlan} from './plan.js';
 import {createConversationOrchestrator} from './orchestrator.js';
 import {createDualRendering,type DualFrame} from './dual-rendering.js';
 import type {PerceptualField} from './perceptual-core.js';
 type Entry={generation:number;dual:ReturnType<typeof createDualRendering>;reduced:boolean};
-export function createConversationCinematicSession(maxActive=64){
+export function createConversationCinematicSession(maxActive=64,registry?:ReturnType<typeof createTemplateRegistry>){
  const arrival=createConversationOrchestrator(maxActive), entries=new Map<string,Entry>();
  let disposed=false;
  const guard=()=>{if(disposed)throw Error('SESSION_DISPOSED');};
  return {
   admit(sceneId:string,generation:number,input:unknown,anchors:ReadonlyMap<string,number>,committedAtMs:number,visible=true){
    guard();
-   const plan=instantiateConversationPlan(input);
+   const isReference=typeof input==='object'&&input!==null&&'templateId' in input;
+   if(isReference&&!registry)throw Error('MISSING_TEMPLATE_REGISTRY');
+   const plan=isReference?bindPrecompiledPlan(registry!,input):instantiateConversationPlan(input);
    const dual=createDualRendering(sceneId,generation,plan.discovery.map(s=>{const anchor=anchors.get(s.slot);if(anchor===undefined)throw Error('MISSING_ANCHOR');return {...s,anchor};}));
    if(!arrival.admit({sceneId,generation,committedAtMs,visible,cues:plan.arrival.cues}))return false;
    entries.set(sceneId,{generation,dual,reduced:plan.reducedMotion});
