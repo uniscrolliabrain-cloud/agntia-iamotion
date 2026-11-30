@@ -1,0 +1,12 @@
+// Runtime-facing alpha surface; authoring and laboratory deliberately excluded.
+export {samplePerceptualField} from './perceptual-core.js';
+export {planCascade} from './temporal-core.js';
+export {compileConversationScore,ConversationScoreSchema} from './score-compiler.js';
+export {instantiateConversationTemplate} from './template-engine.js';
+export {instantiateExtendedTemplate} from './extended-templates.js';
+export {createConversationOrchestrator} from './orchestrator.js';
+export {createDualRendering} from './dual-rendering.js';
+export {createConversationCinematicSession} from './session.js';
+export {createConversationBrowserAdapter} from './browser-adapter.js';
+export {effectPresets,sampleConversationEffect} from './effects.js';
+export {planInterblockContinuity} from './interblock.js';
