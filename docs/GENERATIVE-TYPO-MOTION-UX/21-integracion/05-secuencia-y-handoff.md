@@ -1,0 +1,4 @@
+# Secuencia y handoff
+Oleada 0: I00/A00 discovery independiente, registrar HEAD y propietarios. Oleada 1: I01–I03 y A01–A02 en paralelo sin archivos compartidos. Oleada 2: I04–I08 y A03–A04. Oleada 3: A05–A07 en UI Lab sintético. Oleada 4: A08 tras gates y aprobación. Dependencias cruzadas: A05 requiere I08; A07 requiere contratos reales de runtime; no simular integración productiva.
+Entrega por patchset: base SHA, archivos reales, contrato, diff, tests ejecutados y resultados, riesgos, rollback, dependencias, estado. Si conflicto con campaña activa, detener y emitir handoff; no rebase destructivo ni force push. Main solo tras verificación según README.
+MVP: texto estable, rename, evidencia, tabla simple, cancelación, reduced motion y fallback estático. Excluir audio adaptativo, aprendizaje, partículas complejas y catálogo exhaustivo hasta núcleo certificado.
