@@ -10,6 +10,7 @@ export function createDualRendering(sceneId:string,generation:number,slots:reado
  if(known.size!==slots.length||slots.some(s=>!Number.isFinite(s.anchor)||!Number.isSafeInteger(s.group)||s.group<0))throw Error('INVALID_DISCOVERY_SLOT');
  let owner:DualFrame['owner']='arrival';
  let current=new Map<string,ChannelSample>();
+ let handoffBlend=0;
  let handoff:Map<string,ChannelSample>|undefined;
  const frame=():DualFrame=>({owner,samples:[...current.values()].map(s=>({...s}))});
  const put=(s:DiscoverySlot,progress:number)=>current.set(key(s),{sceneId,generation,slot:s.slot,property:s.property,progress});
@@ -22,13 +23,15 @@ export function createDualRendering(sceneId:string,generation:number,slots:reado
  discover(viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>){
   if(!Number.isFinite(blend)||blend<0||blend>1)throw Error('INVALID_HANDOFF_BLEND');
   const targets=slots.map(s=>({s,p:samplePerceptualField(anchors?.get(s.slot)??s.anchor,viewportTop,viewportHeight,field,stable).intensity}));
-  if(stable){owner='static';handoff=undefined;for(const {s} of targets)put(s,1);return frame();}
-  if(owner!=='discovery'){handoff=new Map(current);owner='discovery';}
+  if(stable){owner='static';handoff=undefined;handoffBlend=0;for(const {s} of targets)put(s,1);return frame();}
+  if(owner!=='discovery'){handoff=new Map(current);handoffBlend=0;owner='discovery';}
+  if(handoff&&blend<handoffBlend)throw Error('NON_MONOTONIC_HANDOFF');
+  handoffBlend=blend;
   for(const {s,p} of targets){const from=handoff?.get(key(s))?.progress??1;put(s,handoff?from+(p-from)*blend:p);}
   if(blend===1)handoff=undefined;
   return frame();
  },
- settle(){owner='static';handoff=undefined;for(const s of slots)put(s,1);return frame();},
+ settle(){owner='static';handoff=undefined;handoffBlend=0;for(const s of slots)put(s,1);return frame();},
  snapshot:frame
  };
 }
