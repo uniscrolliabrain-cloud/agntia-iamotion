@@ -10,13 +10,14 @@ export function createConversationCinematicSession(maxActive=64,registry?:Return
  let disposed=false;
  const guard=()=>{if(disposed)throw Error('SESSION_DISPOSED');};
  return {
-  admit(sceneId:string,generation:number,input:unknown,anchors:ReadonlyMap<string,number>,committedAtMs:number,visible=true){
+  admit(sceneId:string,generation:number,input:unknown,anchors:ReadonlyMap<string,number>,committedAtMs:number,visible=true,continuityDelayMs=0){
    guard();
+   if(!Number.isFinite(continuityDelayMs)||continuityDelayMs<0||continuityDelayMs>80)throw Error('INVALID_CONTINUITY_DELAY');
    const isReference=typeof input==='object'&&input!==null&&'templateId' in input;
    if(isReference&&!registry)throw Error('MISSING_TEMPLATE_REGISTRY');
    const plan=isReference?bindPrecompiledPlan(registry!,input):instantiateConversationPlan(input);
    const dual=createDualRendering(sceneId,generation,plan.discovery.map(s=>{const anchor=anchors.get(s.slot);if(anchor===undefined)throw Error('MISSING_ANCHOR');return {...s,anchor};}));
-   if(!arrival.admit({sceneId,generation,committedAtMs,visible,cues:plan.arrival.cues}))return false;
+   if(!arrival.admit({sceneId,generation,committedAtMs:committedAtMs+(visible&&!plan.reducedMotion?continuityDelayMs:0),visible,cues:plan.arrival.cues}))return false;
    entries.set(sceneId,{generation,dual,reduced:plan.reducedMotion});
    if(plan.reducedMotion||!visible||plan.arrival.cues.length===0){dual.settle();arrival.cancel(sceneId,generation);}
    return true;
