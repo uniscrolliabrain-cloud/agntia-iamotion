@@ -1,0 +1,2 @@
+# Asynchronous Editorial Enrichment & Interactive Templates
+Six macroturns P01 protocol/governance, P02 interactive taxonomy, P03 choreography/navigation, P04 enrichment selection, P05 authoring/compilation, P06 experiments and patchsets. Extension of E06–E09 and existing G08–G13; no parallel runtime, scheduler, editor or authority. P01 specifies second push. Research only; existing alpha certification remains prerequisite.
