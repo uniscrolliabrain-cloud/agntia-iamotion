@@ -1,0 +1,2 @@
+# Research closure
+Initial specification pass E01–E09 recorded; E01 evidence incomplete, E08 experiments not executed. Five directions retained, ten production primitives, twelve transformation operations (including undo/redo as transaction capability), eight lab packages, fourteen engineering work packages G00–G13. Counts are planning inventory, not implemented features. No changes to runtime, parent repo or deployment in GECE research. Next: baseline verification and isolated lab preparation. Do not mark research validated or production GO.
