@@ -18,9 +18,10 @@ export function createConversationCinematicSession(maxActive=64,registry?:Return
    const dual=createDualRendering(sceneId,generation,plan.discovery.map(s=>{const anchor=anchors.get(s.slot);if(anchor===undefined)throw Error('MISSING_ANCHOR');return {...s,anchor};}));
    if(!arrival.admit({sceneId,generation,committedAtMs,visible,cues:plan.arrival.cues}))return false;
    entries.set(sceneId,{generation,dual,reduced:plan.reducedMotion});
-   if(plan.reducedMotion||!visible||plan.arrival.cues.length===0)dual.settle();
+   if(plan.reducedMotion||!visible||plan.arrival.cues.length===0){dual.settle();arrival.cancel(sceneId,generation);}
    return true;
   },
+  settle(sceneId:string,generation:number){guard();const e=entries.get(sceneId);if(!e||e.generation!==generation)return null;arrival.cancel(sceneId,generation);return e.dual.settle();},
   hasPendingArrival(){return arrival.hasPending();},
   tick(nowMs:number,reduced=false,changedOnly=false){
    guard();const result=arrival.sample(nowMs,reduced);
