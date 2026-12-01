@@ -9,6 +9,8 @@ export function createConversationOrchestrator(maxActive=64){
  return {
  admit(scene:SceneAdmission){
   if(!scene.sceneId||!Number.isSafeInteger(scene.generation)||scene.generation<0||!Number.isFinite(scene.committedAtMs)||scene.cues.length>1024)throw Error('INVALID_SCENE');
+  const ids=new Set<string>();
+  for(const c of scene.cues){if(ids.has(c.id)||!Number.isFinite(c.startMs)||!Number.isFinite(c.endMs)||!Number.isFinite(c.durationMs)||c.startMs<0||c.durationMs<0||c.endMs!==c.startMs+c.durationMs||c.endMs>60000)throw Error('INVALID_COMPILED_CUE');ids.add(c.id);}
   if(scene.generation<=(revisions.get(scene.sceneId)??-1))return false;
   if(!revisions.has(scene.sceneId)&&revisions.size>=4096)throw Error('SCENE_CAPACITY');
   revisions.set(scene.sceneId,scene.generation);scenes.set(scene.sceneId,structuredClone(scene));return true;
