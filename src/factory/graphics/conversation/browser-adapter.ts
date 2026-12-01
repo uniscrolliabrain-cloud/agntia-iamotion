@@ -54,7 +54,7 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  },{root,rootMargin:'15% 0px 15% 0px'});
  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(onResize);observer?.observe(root);
  return {
-  admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']|EffectPreset='ceramic-editorial'){
+  admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']|EffectPreset='ceramic-editorial',continuityDelayMs=0){
    if(disposed)throw Error('ADAPTER_DISPOSED');
    const sample=compileConversationEffect(typeof preset==='string'?effectPresets[preset]:preset);
    const copy=new Map(slots);if(new Set(copy.values()).size!==copy.size)throw Error('DUPLICATE_ELEMENT');
@@ -62,12 +62,12 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
    if([...copy.values()].some(el=>!root.contains(el)))throw Error('OUTSIDE_ROOT');
    const anchors=geometry(copy),rect=root.getBoundingClientRect();
    const visible=[...copy.values()].some(el=>{const r=el.getBoundingClientRect();return r.bottom>Math.max(0,rect.top)&&r.top<Math.min(win.innerHeight,rect.bottom);});
-   if(!session.admit(id,generation,input,anchors,win.performance.now(),visible))return false;
+   if(!session.admit(id,generation,input,anchors,win.performance.now(),visible,continuityDelayMs))return false;
    const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values()){observer?.unobserve(el);intersection?.unobserve(el);owners.delete(el);}}
    near.delete(id);departed.delete(id);
    bindings.set(id,{generation,slots:copy,discovery:false,sample});for(const el of copy.values()){owners.set(el,id);observer?.observe(el);intersection?.observe(el);}initial.add(id);request();return true;
   },
-  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values()){observer?.unobserve(el);owners.delete(el);}initial.delete(id);near.delete(id);departed.delete(id);bindings.delete(id);return true;},
+  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values()){observer?.unobserve(el);intersection?.unobserve(el);owners.delete(el);}initial.delete(id);near.delete(id);departed.delete(id);bindings.delete(id);return true;},
   dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();intersection?.disconnect();near.clear();departed.clear();for(const b of bindings.values())clear(b);bindings.clear();initial.clear();session.dispose();}
  };
 }
