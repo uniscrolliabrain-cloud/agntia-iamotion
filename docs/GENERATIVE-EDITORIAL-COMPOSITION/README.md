@@ -1,0 +1,10 @@
+# GECE — Generative Editorial Composition Engine
+Research-only folder; does not change TYPO-MOTION runtime or certification. Presenter owns representation; IAMotion owns visual expression. Proposed algorithms, not claims about Gamma internals.
+## Evidence
+Gamma public documentation: https://help.gamma.app/en/articles/17572896-how-do-grids-and-freeform-editing-work-in-gamma (fixed/fluid canvases, proportional grids, freeform); https://help.gamma.app/en/articles/11029130-what-s-the-fastest-way-to-transform-content-and-layouts (layout presets and content-preserving transformations); https://help.gamma.app/en/articles/15002203-how-do-i-create-with-agent-in-gamma (brief, plan, generation). Live rendering internals unknown; instrument observation separately.
+## Research hypothesis
+A progressively committed semantic graph can drive a responsive editable editorial scene graph and two independent cinematic timelines without re-running a global layout solver per token. Explicit reading order and fact provenance survive all transformations.
+## Macroturns
+E01 evidence and comparative prior art; E02 semantic graph and editorial grammar; E03 morphology and layout constraints; E04 incremental reservations and reconciliation; E05 bounded candidate scoring and stable selection; E06 interactive state and reversible transformations; E07 spatial-temporal compilation and artifact registry; E08 authoring, fixtures and benchmarks; E09 integration mapping and research contribution.
+## Candidate contribution
+Progressive editorial commit: choose provisional shape from known semantic roles, commit stable identities and reading order, fill independently, allow locally bounded transformations before exposure, preserve user edits after exposure. Unknown content is not invented. Geometry estimates use role-based bounds, not fabricated data. Opt out to plain text. Separate time-to-readable from time-to-decorated. Compare to text baseline, static presets and global recomposition with reproducible synthetic traces. Novelty requires prior-art review; no claim of invention yet.
