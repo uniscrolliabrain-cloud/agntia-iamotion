@@ -8,7 +8,18 @@ export function bindPrecompiledPlan(registry:ReturnType<typeof createTemplateReg
  const s=Request.parse(input),ids=s.slots.map(x=>x.id);
  if(new Set(ids).size!==ids.length)throw Error('DUPLICATE_SLOT');
  const bound=registry.bind(s.templateId,s.templateVersion,s.slots,s.reducedMotion);
- const discovery=s.slots.map((x,i)=>({slot:x.id,group:i,property:x.role==='edge'?'connection-progress' as const:'ornamental-opacity' as const}));
- const cues:CompiledCue[]=bound.kind==='compiled'&&bound.timeline.durationMs>0?discovery.map((x,i)=>({id:'cue-'+i,slot:x.slot,property:x.property,priority:1,after:[],offsetMs:bound.timeline.startsMs[i],durationMs:bound.timeline.durationMs,startMs:bound.timeline.startsMs[i],endMs:bound.timeline.startsMs[i]+bound.timeline.durationMs})):[];
- return {family:s.templateId,slots:ids,arrival:{version:1,cues,durationMs:bound.kind==='compiled'?bound.timeline.totalMs:0},discovery,reducedMotion:bound.kind==='static',groupCount:ids.length};
+ const discovery:ConversationPlan['discovery'][number][]=[];
+ const cues:CompiledCue[]=[];
+ for(const [i,x] of s.slots.entries()){
+ const tracks=bound.kind==='compiled'?bound.tracks.filter(t=>t.role===x.role):[];
+ const selected=tracks.length?tracks:[{property:x.role==='edge'?'connection-progress' as const:'ornamental-opacity' as const,offsetMs:0,durationMs:bound.kind==='compiled'?bound.timeline.durationMs:0}];
+ for(const t of selected){
+ discovery.push({slot:x.id,group:i,property:t.property});
+ if(bound.kind!=='compiled'||bound.timeline.durationMs===0)continue;
+ const offset=Math.min(t.offsetMs,bound.timeline.durationMs),durationMs=Math.min(t.durationMs,bound.timeline.durationMs-offset);
+ const startMs=bound.timeline.startsMs[i]+offset;
+ cues.push({id:'cue-'+cues.length,slot:x.id,property:t.property,priority:1,after:[],offsetMs:startMs,durationMs,startMs,endMs:startMs+durationMs});
+ }
+ }
+ return {family:s.templateId,slots:ids,arrival:{version:1,cues,durationMs:Math.max(0,...cues.map(c=>c.endMs))},discovery,reducedMotion:bound.kind==='static',groupCount:ids.length};
 }
