@@ -1,0 +1,4 @@
+# Editorial grammar
+Typed productions: document -> sections; section -> heading? composition+; composition -> flow | grid | split | sequence | hierarchy | comparison | matrix | focal | layered | collection. Leaf -> prose | metric | media | chart | table | relation | control | citation. Each production declares admissible roles, cardinality, reading order, minimum inline size, overflow, responsive alternatives, accessibility fallback and motion slots.
+Examples: contrast(A,B) -> split if both comparable and width permits, else ordered flow; hierarchy(nodes,edges) -> tree only for acyclic containment, otherwise relation list; metric-series -> chart only with typed units and ordered values. Never infer numeric values from visual dimensions.
+Composition is recursive with bounded depth (candidate 4), bounded candidate count (candidate 8), and plain semantic flow always available. User reading order is independent of CSS placement. No arbitrary generated executable code.
