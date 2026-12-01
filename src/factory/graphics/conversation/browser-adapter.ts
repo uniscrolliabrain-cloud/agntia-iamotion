@@ -13,6 +13,9 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  const media=win.matchMedia('(prefers-reduced-motion: reduce)');
  let raf:number|null=null,disposed=false,dirty=false,scrolling=false;
  const initial=new Set<string>();
+ const near=new Map<string,Set<Element>>();
+ const departed=new Set<string>();
+ let discoveryStarted=false;
  const owners=new WeakMap<HTMLElement,string>();
  const written=new WeakMap<HTMLElement,Map<string,string>>();
  const write=(el:HTMLElement,p:string,v:string)=>{let cache=written.get(el);if(!cache){cache=new Map();written.set(el,cache);}if(cache.get(p)===v)return;el.style.setProperty(p,v);cache.set(p,v);};
@@ -23,21 +26,32 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
  function frame(now:number){
   raf=null;if(disposed)return;
   const rect=root.getBoundingClientRect(),top=Math.max(0,rect.top+root.clientTop),bottom=Math.min(win!.innerHeight,rect.top+root.clientTop+root.clientHeight),height=bottom-top;
-  if(scrolling){for(const b of bindings.values())b.discovery=true;scrolling=false;}
+  if(scrolling){discoveryStarted=true;scrolling=false;}
   const pendingDraws:{binding:Binding;frame:DualFrame}[]=[];
   const result=session.tick(Math.max(now,win!.performance.now()),media.matches,true);
-  for(const [id,b] of bindings){
+  const candidates=new Set([...result.frames.keys(),...initial,...departed]);
+  if(dirty&&discoveryStarted){for(const id of intersection?near.keys():bindings.keys())candidates.add(id);}
+  for(const id of candidates){const b=bindings.get(id);if(!b)continue;
+   if(discoveryStarted&&(near.has(id)||!intersection||departed.has(id)))b.discovery=true;
    if(b.discovery&&height>0&&(dirty||media.matches)){
     const f=session.discover(id,b.generation,top,height,field,1,media.matches,geometry(b.slots));if(f)pendingDraws.push({binding:b,frame:f});
    }else{const f=result.frames.get(id)??(initial.has(id)?session.snapshot(id,b.generation):null);if(f)pendingDraws.push({binding:b,frame:f});}
   }
   for(const item of pendingDraws)draw(item.binding,item.frame);
-  initial.clear();dirty=false;
+  initial.clear();departed.clear();dirty=false;
   if(session.hasPendingArrival())request();
  }
  const onScroll=()=>{scrolling=true;dirty=true;request();};
  const onResize=()=>{dirty=true;request();};
  root.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('scroll',onScroll,{passive:true});win.addEventListener('resize',onResize);media.addEventListener('change',onResize);
+ const intersection=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+  if(disposed)return;
+  for(const entry of entries){const id=owners.get(entry.target as HTMLElement);if(id===undefined)continue;
+   let set=near.get(id);if(entry.isIntersecting){if(!set){set=new Set();near.set(id,set);}set.add(entry.target);departed.delete(id);}
+   else if(set){set.delete(entry.target);if(!set.size){near.delete(id);departed.add(id);}}
+  }
+  dirty=true;request();
+ },{root,rootMargin:'15% 0px 15% 0px'});
  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(onResize);observer?.observe(root);
  return {
   admit(id:string,generation:number,input:unknown,slots:ReadonlyMap<string,HTMLElement>,preset:EffectPreset['id']|EffectPreset='ceramic-editorial'){
@@ -49,10 +63,11 @@ export function createConversationBrowserAdapter(root:HTMLElement,field:Perceptu
    const anchors=geometry(copy),rect=root.getBoundingClientRect();
    const visible=[...copy.values()].some(el=>{const r=el.getBoundingClientRect();return r.bottom>Math.max(0,rect.top)&&r.top<Math.min(win.innerHeight,rect.bottom);});
    if(!session.admit(id,generation,input,anchors,win.performance.now(),visible))return false;
-   const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values()){observer?.unobserve(el);owners.delete(el);}}
-   bindings.set(id,{generation,slots:copy,discovery:false,sample});for(const el of copy.values()){owners.set(el,id);observer?.observe(el);}initial.add(id);request();return true;
+   const old=bindings.get(id);if(old){clear(old);for(const el of old.slots.values()){observer?.unobserve(el);intersection?.unobserve(el);owners.delete(el);}}
+   near.delete(id);departed.delete(id);
+   bindings.set(id,{generation,slots:copy,discovery:false,sample});for(const el of copy.values()){owners.set(el,id);observer?.observe(el);intersection?.observe(el);}initial.add(id);request();return true;
   },
-  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values()){observer?.unobserve(el);owners.delete(el);}initial.delete(id);bindings.delete(id);return true;},
-  dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();for(const b of bindings.values())clear(b);bindings.clear();initial.clear();session.dispose();}
+  remove(id:string,generation:number){const b=bindings.get(id);if(!b||!session.remove(id,generation))return false;clear(b);for(const el of b.slots.values()){observer?.unobserve(el);owners.delete(el);}initial.delete(id);near.delete(id);departed.delete(id);bindings.delete(id);return true;},
+  dispose(){if(disposed)return;disposed=true;if(raf!==null)win.cancelAnimationFrame(raf);root.removeEventListener('scroll',onScroll);win.removeEventListener('scroll',onScroll);win.removeEventListener('resize',onResize);media.removeEventListener('change',onResize);observer?.disconnect();intersection?.disconnect();near.clear();departed.clear();for(const b of bindings.values())clear(b);bindings.clear();initial.clear();session.dispose();}
  };
 }
