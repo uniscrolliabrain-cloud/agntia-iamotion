@@ -25,12 +25,15 @@ export function surfaceTarget(stage:number, input:SurfacePolicy):SurfacePose {
  return SurfacePoseSchema.parse(result);
 }
 export function sampleSurface(from:SurfacePose,to:SurfacePose,elapsedMs:number,durationMs:number):SurfacePose {
- SurfacePoseSchema.parse(from);SurfacePoseSchema.parse(to);
+ const start=SurfacePoseSchema.parse(from);
+ const end=SurfacePoseSchema.parse(to);
  if(!Number.isFinite(elapsedMs)||!Number.isFinite(durationMs)||durationMs<0||durationMs>1000) throw new Error('INVALID_SURFACE_TIME');
  const t=durationMs===0?1:Math.max(0,Math.min(1,elapsedMs/durationMs));
+ if(t===0) return start;
+ if(t===1) return end;
  const eased=1-(1-t)**3;
- const result={...from};
- for(const key of Object.keys(from) as (keyof SurfacePose)[]) result[key]=from[key]+(to[key]-from[key])*eased;
+ const result={...start};
+ for(const key of Object.keys(start) as (keyof SurfacePose)[]) result[key]=start[key]+(end[key]-start[key])*eased;
  return SurfacePoseSchema.parse(result);
 }
 export function surfaceCss(pose:SurfacePose, supportsGlass:boolean):Record<string,string>{
