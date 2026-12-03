@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "agntia-iamotion",
+  "domain": "iamotion",
+  "version": "0.1.0",
+  "kind": "service",
+  "state": "DECLARED",
+  "enabled": false,
+  "artifacts": [
+    {
+      "ecosystem": "npm",
+      "package": "@agntia/motion",
+      "sourceDirectory": "."
+    }
+  ],
+  "sopReferences": [],
+  "capabilitySources": [
+    "src/sdk/capability-registry.ts",
+    "src/index.ts"
+  ],
+  "capabilities": [],
+  "connectors": [
+    {
+      "category": "Proveedores de render y activos visuales",
+      "state": "DECLARED",
+      "enabled": false
+    }
+  ]
+}
