@@ -82,3 +82,4 @@ export * from './sdk/living-skill.js';
 export * from './sdk/capability-registry.js';
 
 export * from './sdk/motion-document.js';
+export * from './factory/graphics/procedural.js';
