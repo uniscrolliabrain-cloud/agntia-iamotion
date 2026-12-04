@@ -1,0 +1,30 @@
+name: Handoff source snapshot
+on:
+  push:
+    branches: [campaign/visual-excellence-integration]
+    paths: [.github/workflows/handoff-source-snapshot.yml]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: campaign/visual-excellence-integration
+      - name: Archive pinned source
+        run: |
+          set -eu
+          ref=70d474fb7901e9643afc59eb27eec15228ae31d8
+          git fetch origin "$ref"
+          dest=docs/agent-handoff/source-snapshot
+          rm -rf "$dest"
+          mkdir -p "$dest"
+          git archive "$ref" src tests package.json pnpm-lock.yaml tsconfig.json scripts lab apps/ui-lab | tar -x -C "$dest"
+          git ls-tree -r "$ref" -- src tests package.json pnpm-lock.yaml tsconfig.json scripts lab apps/ui-lab > "$dest/GIT-MANIFEST.txt"
+          printf '%s\n' "$ref" > "$dest/SOURCE-COMMIT.txt"
+          git config user.name 'iamotion-handoff[bot]'
+          git config user.email 'iamotion-handoff@users.noreply.github.com'
+          git add "$dest"
+          git diff --cached --quiet || git commit -m 'docs: consolidated runtime source recovery snapshot'
+          git push origin HEAD:campaign/visual-excellence-integration

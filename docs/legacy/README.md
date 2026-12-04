@@ -1,0 +1,2 @@
+# Archivo histórico
+Los documentos previos a este canon se conservan como evidencia y material de investigación, no como instrucciones activas. Incluye campañas de fase 1, arquitectura inicial, propuestas de fase 2, ingeniería estética, prompts Codex y snapshots de relevo. Durante la transición permanecen en sus rutas originales para no romper enlaces ni scripts; la migración física requiere inventario de referencias y verificación. No borrar ni ejecutar copias de código. El canon vigente se encuentra en [docs/README.md](../README.md).

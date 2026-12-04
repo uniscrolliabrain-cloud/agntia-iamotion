@@ -1,2 +1,5 @@
-# Continuidad de agentes
-Leer docs/ARCHITECTURE.md, docs/01-motion-factory/README.md y REFERENCIAS-Y-CAPACIDADES-PRODUCCION.md. Preservar fase 2 sin implementarla. No conectar proveedores, publicar Pages, instalar en agente ni activar producción sin aprobación. No duplicar biblioteca, kernel ni cognition. Verificar HEAD, distinguir scaffold de código probado, no inventar resultados. No guardar secretos o datos privados en Git. Registrar evidencia, cambios, pruebas y rollback.
+# Instrucciones para agentes
+
+Entrar por [docs/README.md](docs/README.md). Leer producto, arquitectura, motores, diseño, integración, ingeniería y roadmap según tarea. Los documentos anteriores son históricos salvo referencias especializadas explícitas del canon.
+
+Verificar HEAD y código real. Mantener congelación de capacidades; probar y refinar. No implementar fase 2, duplicar kernel/Cognition, instalar en Agente, conectar proveedores ni desplegar sin aprobación. No secretos ni datos privados. Registrar SHA, pruebas, límites y rollback. No fusionar main sin autorización.

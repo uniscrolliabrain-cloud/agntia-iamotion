@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createExperienceRuntime,builtinMixerPresets} from '../dist/index.js';
+const scope={tenantId:'demo',workspaceId:'studio'};
+const policy={surface:{glass:true,spatial:true,reducedMotion:false,intensity:1},particles:true,maxParticles:100,maxVertices:1000,maxSculptureParts:10};
+const ambient={base:[1,1,1],lights:[],periodMs:8000,intensity:1,reducedMotion:false,active:true};
+const authority={scope,revision:1,eventTypes:new Set(['selection']),targets:new Set(['card']),compositions:new Set(['reveal']),inputs:new Set(['proximity'])};
+const base={motion:0,depth:0,glass:0,particles:0,illumination:.6,background:0,camera:0};
+const spec={schemaVersion:1,presets:builtinMixerPresets,reactivity:{schemaVersion:1,scope,revision:1,rules:[{id:'select',eventType:'selection',compositionRef:'reveal',durationMs:600,priority:1,cooldownMs:0,mode:'restart'}]},compositions:[{composition:{schemaVersion:1,id:'reveal',durationMs:600,base,layers:[{id:'optical',presetId:'ceramic.optical',revision:1,startMs:0,durationMs:600,fadeInMs:0,fadeOutMs:0,weight:1,priority:0,blend:'replace',channels:['glass'],values:{glass:.6}}]},modulation:{schemaVersion:1,id:'mod',nodes:[{id:'input',kind:'input',ref:'proximity'}],outputs:[{source:'input',channel:'glass',weight:1,mode:'multiply'}]}}]};
+test('event to preset to modulation to policy',()=>{
+ const runtime=createExperienceRuntime(spec,authority,policy,ambient);
+ runtime.dispatch({id:'e1',scope,revision:1,type:'selection',target:'card',atMs:100});
+ runtime.advance(400);
+ const inputs=new Map([['proximity',.5]]);
+ const frame=runtime.sample(inputs);
+ assert.equal(frame.cues[0].target,'card');
+ assert.equal(frame.cues[0].frame.effective.glass,.3);
+ assert.deepEqual(frame,runtime.sample(inputs));
+ runtime.advance(700);assert.equal(runtime.sample().cues.length,0);
+ runtime.dispose();assert.throws(()=>runtime.sample(),/RUNTIME_DISPOSED/);
+});
