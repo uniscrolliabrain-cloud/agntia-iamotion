@@ -20,3 +20,11 @@ jobs:
       - run: pnpm test:conversation
       - run: pnpm test
       - run: pnpm pack --pack-destination /tmp
+      - uses: actions/checkout@v4
+        with:
+          repository: uniscrolliabrain-cloud/agente
+          ref: d5cb375cac2804f620bc09340081599b6a0c8298
+          path: .c8-parent
+          sparse-checkout: packages/domain/src
+          persist-credentials: false
+      - run: bash integration/capability-export-c8/verify-consumer.sh .c8-parent

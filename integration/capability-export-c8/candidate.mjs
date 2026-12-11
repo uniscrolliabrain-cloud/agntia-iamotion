@@ -1,0 +1,153 @@
+// Source-only C8 candidate. Not a package manifest, not an authority port.
+import { types } from 'node:util';
+import { z } from 'zod';
+import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
+import { compileSpatialChoreography, SpatialChoreographySchema } from '@agntia/motion';
+
+export const ids = Object.freeze([
+  'iamotion.conversation.score.compile',
+  'iamotion.conversation.plan.compile',
+  'iamotion.spatial.plan.validate',
+]);
+const fail = code => { throw new Error(code); };
+const allowed = new Set(['DUPLICATE_SLOT','DUPLICATE_CUE','DUPLICATE_DEPENDENCY','UNKNOWN_SLOT',
+  'UNKNOWN_DEPENDENCY','CUE_CYCLE','SCORE_BUDGET','CHANNEL_CONFLICT','INVALID_EDITORIAL_SLOT',
+  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET']);
+const maxInput = 256 * 1024, maxOutput = 512 * 1024;
+function jsonSnapshot(value, maxBytes, code) {
+  let nodes = 0, bytes = 0;
+  const seen = new WeakSet();
+  const charge = n => { bytes += n; if (bytes > maxBytes) fail(code); };
+  function visit(v, depth) {
+    if (++nodes > 50000 || depth > 16) fail(code);
+    if (v === null || typeof v === 'boolean') { charge(5); return v; }
+    if (typeof v === 'string') { charge(Buffer.byteLength(JSON.stringify(v))); return v; }
+    if (typeof v === 'number' && Number.isFinite(v)) { charge(32); return v === 0 ? 0 : v; }
+    if (!v || typeof v !== 'object' || types.isProxy(v) || seen.has(v)) fail(code);
+    const array = Array.isArray(v), proto = Object.getPrototypeOf(v);
+    if (array ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) fail(code);
+    seen.add(v); charge(2);
+    const keys = Reflect.ownKeys(v), out = array ? [] : Object.create(null);
+    if (array && (v.length > 50000 || keys.length !== v.length + 1)) fail(code);
+    for (const key of keys) {
+      if (array && key === 'length') continue;
+      if (typeof key !== 'string' || ['__proto__','constructor','prototype'].includes(key)) fail(code);
+      if (array && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= v.length)) fail(code);
+      const d = Object.getOwnPropertyDescriptor(v,key);
+      if (!d || !d.enumerable || !('value' in d)) fail(code);
+      charge(Buffer.byteLength(JSON.stringify(key)) + 2);
+      const child = visit(d.value, depth + 1);
+      if (array) out[Number(key)] = child;
+      else out[key] = child;
+    }
+    seen.delete(v); return out;
+  }
+  const out = visit(value,0);
+  const serialized = JSON.stringify(out);
+  if (Buffer.byteLength(serialized) > maxBytes) fail(code);
+  return JSON.parse(serialized);
+}
+const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/);
+const ms = z.number().int().min(0).max(60000);
+const property = z.enum(['ornamental-opacity','translate-y','connection-progress','light-intensity']);
+const cue = z.strictObject({id,slot:id,property,durationMs:ms,offsetMs:ms,after:z.array(id).max(32),priority:z.number().int().min(0).max(3),startMs:ms,endMs:ms});
+const compiled = z.strictObject({version:z.literal(1),cues:z.array(cue).max(128),durationMs:ms});
+const families = z.enum(['editorial','tree','comparison','table','bars','process']);
+const planResult = z.strictObject({family:families,slots:z.array(id).min(1).max(128),arrival:compiled,
+  discovery:z.array(z.strictObject({slot:id,group:z.number().int().min(0).max(127),property})).max(128),
+  reducedMotion:z.boolean(),groupCount:z.number().int().min(1).max(128)});
+function checkCompiled(raw, slots, budget) {
+  const result = compiled.parse(raw);
+  const byId = new Map(), channels = new Map(), order = new Set(slots);
+  let duration = 0, previous;
+  for (const c of result.cues) {
+    if (byId.has(c.id) || !order.has(c.slot) || c.endMs !== c.startMs + c.durationMs || c.endMs > budget) fail('C8_OUTPUT_INVALID');
+    if (previous && (previous.startMs > c.startMs || previous.startMs === c.startMs &&
+        (previous.priority > c.priority || previous.priority === c.priority && previous.id > c.id))) fail('C8_OUTPUT_INVALID');
+    const k = JSON.stringify([c.slot,c.property]), existing = channels.get(k) ?? [];
+    if (existing.some(p => p.startMs === c.startMs || p.startMs < c.endMs && c.startMs < p.endMs)) fail('C8_OUTPUT_INVALID');
+    existing.push(c); channels.set(k,existing); byId.set(c.id,c); previous = c; duration = Math.max(duration,c.endMs);
+  }
+  for (const c of result.cues) {
+    if (new Set(c.after).size !== c.after.length || c.after.some(d => !byId.has(d)) ||
+        c.startMs !== Math.max(0,...c.after.map(d => byId.get(d).endMs)) + c.offsetMs) fail('C8_OUTPUT_INVALID');
+  }
+  if (duration !== result.durationMs) fail('C8_OUTPUT_INVALID');
+  return result;
+}
+function score(input) {
+  const spec = ConversationScoreSchema.parse(input);
+  if (spec.slots.length > 512 || spec.cues.length > 128 || spec.cues.some(c=>c.after.length>16)) fail('C8_INPUT_LIMIT');
+  const result = checkCompiled(compileConversationScore(spec),spec.slots,spec.budgetMs);
+  if (result.cues.length !== spec.cues.length) fail('C8_OUTPUT_INVALID');
+  const original = new Map(spec.cues.map(c=>[c.id,c]));
+  for (const c of result.cues) {
+    const {startMs,endMs,...rest}=c;
+    if (JSON.stringify(rest) !== JSON.stringify(original.get(c.id))) fail('C8_OUTPUT_INVALID');
+  }
+  return result;
+}
+function plan(input) {
+  const result = planResult.parse(instantiateConversationPlan(input));
+  if (result.family !== input.family || result.reducedMotion !== input.reducedMotion ||
+      JSON.stringify(result.slots) !== JSON.stringify(input.slots.map(s=>s.id)) ||
+      result.discovery.length !== result.slots.length ||
+      new Set(result.discovery.map(d=>d.slot)).size !== result.slots.length ||
+      result.discovery.some(d=>!result.slots.includes(d.slot)) ||
+      new Set(result.discovery.map(d=>d.group)).size !== result.groupCount ||
+      ((input.reducedMotion || input.budgetMs === 0) && result.arrival.cues.length)) fail('C8_OUTPUT_INVALID');
+  checkCompiled(result.arrival,result.slots,input.budgetMs);
+  return result;
+}
+function spatial(input) {
+  const spec = SpatialChoreographySchema.parse(input);
+  if (spec.focusId !== undefined && (!spec.focusId.length || spec.focusId.length > 96)) fail('C8_INPUT_INVALID');
+  const result = SpatialChoreographySchema.parse(compileSpatialChoreography(spec));
+  if (JSON.stringify(result) !== JSON.stringify(spec)) fail('C8_OUTPUT_INVALID');
+  return result;
+}
+function context(ctx) {
+  if (!ctx || typeof ctx !== 'object' || types.isProxy(ctx)) fail('C8_CONTEXT_INVALID');
+  const read = key => { const d = Object.getOwnPropertyDescriptor(ctx,key); if (!d || !('value' in d)) fail('C8_CONTEXT_INVALID'); return d.value; };
+  for (const k of ['tenantId','actorId','idempotencyKey']) {
+    const v=read(k); if (typeof v!=='string' || !v.trim() || v.length>200) fail('C8_CONTEXT_INVALID');
+  }
+  const signal=read('signal');
+  if (!(signal instanceof AbortSignal) || types.isProxy(signal)) fail('C8_CONTEXT_INVALID');
+  return signal;
+}
+function wrap(fn) {
+  return async (input,ctx) => {
+    const signal=context(ctx);
+    if (signal.aborted) fail('C8_ABORTED');
+    const snapshot=jsonSnapshot(input,maxInput,'C8_INPUT_INVALID');
+    let value;
+    try { value=fn(snapshot); }
+    catch (e) {
+      if (e instanceof z.ZodError) fail('C8_SCHEMA_INVALID');
+      if (e instanceof Error && (allowed.has(e.message) || ['C8_INPUT_LIMIT','C8_INPUT_INVALID','C8_OUTPUT_INVALID'].includes(e.message))) fail(e.message);
+      fail('C8_INTERNAL');
+    }
+    if (signal.aborted) fail('C8_ABORTED');
+    const output=jsonSnapshot(value,maxOutput,'C8_OUTPUT_INVALID');
+    if (signal.aborted) fail('C8_ABORTED');
+    return {output};
+  };
+}
+function deepFreeze(v) { if(v && typeof v==='object' && !Object.isFrozen(v)){for(const child of Object.values(v))deepFreeze(child);Object.freeze(v);}return v; }
+// The host supplies the exact manifest and upstream validator. This function does not authorize execution.
+export function createCandidatePackage(manifest, validateCapabilityPackage) {
+  if (typeof validateCapabilityPackage !== 'function') fail('C8_VALIDATOR_REQUIRED');
+  const m=jsonSnapshot(manifest,maxInput,'C8_MANIFEST_INVALID');
+  if (m?.contractVersion!==1 || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
+      new Set(m.capabilities.map(c=>c?.id)).size!==ids.length ||
+      m.capabilities.some(c=>!c || !ids.includes(c.id) || c.kind!=='tool' || !Array.isArray(c.sideEffects) || c.sideEffects.length ||
+      c.idempotency!=='idempotent' || c.retryable!==false || c.compensatable!==false ||
+      !Array.isArray(c.permissions) || c.permissions.length===0 || typeof c.requiresApproval!=='boolean' ||
+      !['low','medium','high','critical'].includes(c.risk))) fail('C8_MANIFEST_INVALID');
+  const executors=Object.freeze(Object.assign(Object.create(null),{[ids[0]]:wrap(score),[ids[1]]:wrap(plan),[ids[2]]:wrap(spatial)}));
+  const checked=validateCapabilityPackage({manifest:m,executors});
+  if (!checked?.manifest || !Array.isArray(checked.capabilities) || checked.capabilities.length!==ids.length ||
+      checked.capabilities.some(c=>!ids.includes(c.id))) fail('C8_VALIDATOR_RESULT_INVALID');
+  return Object.freeze({manifest:deepFreeze(checked.manifest),executors});
+}
