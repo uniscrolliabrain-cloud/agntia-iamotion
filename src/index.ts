@@ -87,3 +87,5 @@ export {
 export * from './sdk/capability-registry.js';
 
 export * from './sdk/motion-document.js';
+
+export {compileArtDirection} from './factory/graphics/art-direction.js';

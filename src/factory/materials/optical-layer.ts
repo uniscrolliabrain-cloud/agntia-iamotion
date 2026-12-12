@@ -6,7 +6,7 @@ const Layer=z.strictObject({id:z.string().min(1).max(96),depth:z.number().int().
 type RGB=z.infer<typeof rgb>;
 const linear=(x:number)=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
 const luminance=(c:RGB)=>.2126*linear(c[0])+.7152*linear(c[1])+.0722*linear(c[2]);
-const contrast=(a:RGB,b:RGB)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+const quantize=(c:RGB):RGB=>c.map(v=>Math.round(v*255)/255) as RGB;
 const blend=(a:RGB,b:RGB,t:number):RGB=>[a[0]*t+b[0]*(1-t),a[1]*t+b[1]*(1-t),a[2]*t+b[2]*(1-t)];
 export function resolveOpticalLayers(input:unknown,policyInput:unknown){
  const layers=z.array(Layer).max(64).parse(input),p=OpticalPolicy.parse(policyInput);
@@ -16,7 +16,15 @@ export function resolveOpticalLayers(input:unknown,policyInput:unknown){
  const strength=p.glass&&selected.has(l.id)?Math.min(1,l.focus*.5+l.press*.7+l.relation*.2)*p.intensity:0;
  let alpha=1-strength*.42;
  // Conservative contrast against supplied backdrop and both luminance extremes.
- const safe=(a:number)=>[l.backdrop,[0,0,0] as RGB,[1,1,1] as RGB].every(bg=>contrast(l.ink,blend(l.base,bg,a))>=4.5);
+ const safe=(a:number)=>{
+ // Evaluate the actual 8-bit CSS palette. Luminance is monotonic in each
+ // background channel; all possible composites lie between these extremes.
+ // If ink lies INSIDE that interval, an intermediate backdrop can match it.
+ const base=quantize(l.base),ink=luminance(quantize(l.ink));
+ const lo=luminance(blend(base,[0,0,0],a)),hi=luminance(blend(base,[1,1,1],a));
+ if(ink>=lo&&ink<=hi)return false;
+ return (ink<lo?(lo+.05)/(ink+.05):(ink+.05)/(hi+.05))>=4.5;
+ };
  while(alpha<1&&!safe(alpha))alpha=Math.min(1,alpha+.025);
  const readable=safe(alpha),glass=(1-alpha)/.42;
  return {id:l.id,alpha,contentOpacity:1,blurPx:glass*18,refractionPx:p.refraction&&!p.reducedMotion?glass*5:0,roughness:.48-glass*.27,edgeLight:.08+glass*.42,depth:l.depth,readable,base:l.base,ink:l.ink};
