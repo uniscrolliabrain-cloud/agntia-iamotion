@@ -1,5 +1,5 @@
 // Source-only C8 candidate. Not a package manifest, not an authority port.
-import { types } from 'node:util';
+import { types, isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
 import { compileSpatialChoreography, SpatialChoreographySchema } from '@agntia/motion';
@@ -14,6 +14,9 @@ const allowed = new Set(['DUPLICATE_SLOT','DUPLICATE_CUE','DUPLICATE_DEPENDENCY'
   'UNKNOWN_DEPENDENCY','CUE_CYCLE','SCORE_BUDGET','CHANNEL_CONFLICT','INVALID_EDITORIAL_SLOT',
   'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET']);
 const maxInput = 256 * 1024, maxOutput = 512 * 1024;
+const aborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted').get;
+function signalAborted(signal) { try { return aborted.call(signal); } catch { fail('C8_CONTEXT_INVALID'); } }
+function outputParse(schema,raw) { const result=schema.safeParse(raw); if(!result.success)fail('C8_OUTPUT_INVALID'); return result.data; }
 function jsonSnapshot(value, maxBytes, code) {
   let nodes = 0, bytes = 0;
   const seen = new WeakSet();
@@ -21,20 +24,22 @@ function jsonSnapshot(value, maxBytes, code) {
   function visit(v, depth) {
     if (++nodes > 50000 || depth > 16) fail(code);
     if (v === null || typeof v === 'boolean') { charge(5); return v; }
-    if (typeof v === 'string') { charge(Buffer.byteLength(JSON.stringify(v))); return v; }
+    if (typeof v === 'string') { if(v.length>maxBytes-bytes)fail(code); charge(Buffer.byteLength(JSON.stringify(v))); return v; }
     if (typeof v === 'number' && Number.isFinite(v)) { charge(32); return v === 0 ? 0 : v; }
     if (!v || typeof v !== 'object' || types.isProxy(v) || seen.has(v)) fail(code);
     const array = Array.isArray(v), proto = Object.getPrototypeOf(v);
     if (array ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) fail(code);
     seen.add(v); charge(2);
+    if (array && v.length > 50000) fail(code);
     const keys = Reflect.ownKeys(v), out = array ? [] : Object.create(null);
-    if (array && (v.length > 50000 || keys.length !== v.length + 1)) fail(code);
+    if (keys.length>50001 || array && keys.length !== v.length + 1) fail(code);
     for (const key of keys) {
       if (array && key === 'length') continue;
       if (typeof key !== 'string' || ['__proto__','constructor','prototype'].includes(key)) fail(code);
       if (array && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= v.length)) fail(code);
       const d = Object.getOwnPropertyDescriptor(v,key);
       if (!d || !d.enumerable || !('value' in d)) fail(code);
+      if(key.length>maxBytes-bytes)fail(code);
       charge(Buffer.byteLength(JSON.stringify(key)) + 2);
       const child = visit(d.value, depth + 1);
       if (array) out[Number(key)] = child;
@@ -57,7 +62,7 @@ const planResult = z.strictObject({family:families,slots:z.array(id).min(1).max(
   discovery:z.array(z.strictObject({slot:id,group:z.number().int().min(0).max(127),property})).max(128),
   reducedMotion:z.boolean(),groupCount:z.number().int().min(1).max(128)});
 function checkCompiled(raw, slots, budget) {
-  const result = compiled.parse(raw);
+  const result = outputParse(compiled,raw);
   const byId = new Map(), channels = new Map(), order = new Set(slots);
   let duration = 0, previous;
   for (const c of result.cues) {
@@ -88,7 +93,7 @@ function score(input) {
   return result;
 }
 function plan(input) {
-  const result = planResult.parse(instantiateConversationPlan(input));
+  const result = outputParse(planResult,instantiateConversationPlan(input));
   if (result.family !== input.family || result.reducedMotion !== input.reducedMotion ||
       JSON.stringify(result.slots) !== JSON.stringify(input.slots.map(s=>s.id)) ||
       result.discovery.length !== result.slots.length ||
@@ -103,7 +108,7 @@ function spatial(input) {
   // Preserve the established transport error for invalid focus length before stricter source parsing.
   if (input && typeof input === 'object' && typeof input.focusId === 'string' && (!input.focusId.length || input.focusId.length > 96)) fail('C8_INPUT_INVALID');
   const spec = SpatialChoreographySchema.parse(input);
-  const result = SpatialChoreographySchema.parse(compileSpatialChoreography(spec));
+  const result = outputParse(SpatialChoreographySchema,compileSpatialChoreography(spec));
   if (JSON.stringify(result) !== JSON.stringify(spec)) fail('C8_OUTPUT_INVALID');
   return result;
 }
@@ -115,12 +120,13 @@ function context(ctx) {
   }
   const signal=read('signal');
   if (!(signal instanceof AbortSignal) || types.isProxy(signal)) fail('C8_CONTEXT_INVALID');
+  signalAborted(signal); // intrinsic brand check; never invoke caller's own aborted getter
   return signal;
 }
 function wrap(fn) {
   return async (input,ctx) => {
     const signal=context(ctx);
-    if (signal.aborted) fail('C8_ABORTED');
+    if (signalAborted(signal)) fail('C8_ABORTED');
     const snapshot=jsonSnapshot(input,maxInput,'C8_INPUT_INVALID');
     let value;
     try { value=fn(snapshot); }
@@ -129,9 +135,9 @@ function wrap(fn) {
       if (e instanceof Error && (allowed.has(e.message) || ['C8_INPUT_LIMIT','C8_INPUT_INVALID','C8_OUTPUT_INVALID'].includes(e.message))) fail(e.message);
       fail('C8_INTERNAL');
     }
-    if (signal.aborted) fail('C8_ABORTED');
+    if (signalAborted(signal)) fail('C8_ABORTED');
     const output=jsonSnapshot(value,maxOutput,'C8_OUTPUT_INVALID');
-    if (signal.aborted) fail('C8_ABORTED');
+    if (signalAborted(signal)) fail('C8_ABORTED');
     return {output};
   };
 }
@@ -140,15 +146,19 @@ function deepFreeze(v) { if(v && typeof v==='object' && !Object.isFrozen(v)){for
 export function createCandidatePackage(manifest, validateCapabilityPackage) {
   if (typeof validateCapabilityPackage !== 'function') fail('C8_VALIDATOR_REQUIRED');
   const m=jsonSnapshot(manifest,maxInput,'C8_MANIFEST_INVALID');
-  if (m?.contractVersion!==1 || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
+  if (m?.packageName!=='@agntia/motion' || m.version!=='0.0.1-alpha.0' || m.contractVersion!==1 || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
       new Set(m.capabilities.map(c=>c?.id)).size!==ids.length ||
       m.capabilities.some(c=>!c || !ids.includes(c.id) || c.kind!=='tool' || !Array.isArray(c.sideEffects) || c.sideEffects.length ||
       c.idempotency!=='idempotent' || c.retryable!==false || c.compensatable!==false ||
-      !Array.isArray(c.permissions) || c.permissions.length===0 || typeof c.requiresApproval!=='boolean' ||
+      !Array.isArray(c.permissions) || c.permissions.length===0 || c.permissions.some(p=>typeof p!=='string'||!p.trim()) || new Set(c.permissions).size!==c.permissions.length || typeof c.requiresApproval!=='boolean' ||
       !['low','medium','high','critical'].includes(c.risk))) fail('C8_MANIFEST_INVALID');
   const executors=Object.freeze(Object.assign(Object.create(null),{[ids[0]]:wrap(score),[ids[1]]:wrap(plan),[ids[2]]:wrap(spatial)}));
+  const original=jsonSnapshot(m,maxInput,'C8_MANIFEST_INVALID');
   const checked=validateCapabilityPackage({manifest:m,executors});
-  if (!checked?.manifest || !Array.isArray(checked.capabilities) || checked.capabilities.length!==ids.length ||
-      checked.capabilities.some(c=>!ids.includes(c.id))) fail('C8_VALIDATOR_RESULT_INVALID');
-  return Object.freeze({manifest:deepFreeze(checked.manifest),executors});
+  // The host supplies the trusted upstream validator. Refuse silent defaults,
+  // unknown-field stripping, altered metadata or duplicated/missing contracts.
+  const normalized=jsonSnapshot(checked?.manifest,maxInput,'C8_VALIDATOR_RESULT_INVALID');
+  const contracts=jsonSnapshot(checked?.capabilities,maxInput,'C8_VALIDATOR_RESULT_INVALID');
+  if (!isDeepStrictEqual(original,normalized)||!isDeepStrictEqual(normalized.capabilities,contracts)) fail('C8_VALIDATOR_RESULT_INVALID');
+  return Object.freeze({manifest:deepFreeze(normalized),executors});
 }
