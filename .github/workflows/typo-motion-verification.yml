@@ -28,5 +28,13 @@ jobs:
           sparse-checkout: packages/domain/src
           persist-credentials: false
       - run: bash integration/capability-export-c8/verify-consumer.sh .c8-parent
+        env:
+          C8_ARTIFACT_DIR: ${{ runner.temp }}/iamotion-c8-candidate
       - run: node lab/scripts/profile-conversation.mjs
       - run: bash lab/scripts/verify-conversation-browser.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-c8-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-c8-candidate/
+          if-no-files-found: error
+          retention-days: 30
