@@ -16,3 +16,6 @@ export declare function createCandidatePackage<M>(
  manifest:unknown,
  validateCapabilityPackage:(raw:{manifest:unknown;executors:unknown})=>{manifest:M;capabilities:readonly unknown[]}
 ):{manifest:M;executors:Readonly<Record<string,CandidateExecutor>>};
+
+export declare const typographyIds: readonly [...typeof ids,'iamotion.graphics.text.prepare','iamotion.editorial.motion.compile'];
+export declare const createTypographyCandidatePackage: typeof createCandidatePackage;

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { types, isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
-import { compileSpatialChoreography, SpatialChoreographySchema } from '@agntia/motion';
+import { compileSpatialChoreography, SpatialChoreographySchema, prepareGraphicsText, compileEditorialMotion, EditorialMotionSpec } from '@agntia/motion';
 
 const metadata = createRequire(import.meta.url)('../../package.json');
 export const packageIdentity = Object.freeze({packageName: metadata.name,version: metadata.version,contractVersion: 1});
@@ -12,10 +12,15 @@ export const ids = Object.freeze([
   'iamotion.conversation.plan.compile',
   'iamotion.spatial.plan.validate',
 ]);
+// Explicit expanded candidate: legacy factory retains its exact three-ID set.
+export const typographyIds = Object.freeze([...ids,
+  'iamotion.graphics.text.prepare',
+  'iamotion.editorial.motion.compile',
+]);
 const fail = code => { throw new Error(code); };
 const allowed = new Set(['DUPLICATE_SLOT','DUPLICATE_CUE','DUPLICATE_DEPENDENCY','UNKNOWN_SLOT',
   'UNKNOWN_DEPENDENCY','CUE_CYCLE','SCORE_BUDGET','CHANNEL_CONFLICT','INVALID_EDITORIAL_SLOT',
-  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET']);
+  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET','INVALID_GRAPHICS_TEXT','INVALID_TEXT_LOCALE','INVALID_TEXT_SPAN','INVALID_EDITORIAL_GROUP','INVALID_EDITORIAL_TIMELINE']);
 const maxInput = 256 * 1024, maxOutput = 512 * 1024;
 const aborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted').get;
 function signalAborted(signal) { try { return aborted.call(signal); } catch { fail('C8_CONTEXT_INVALID'); } }
@@ -115,6 +120,45 @@ function spatial(input) {
   if (JSON.stringify(result) !== JSON.stringify(spec)) fail('C8_OUTPUT_INVALID');
   return result;
 }
+
+const textOutput=z.strictObject({schemaVersion:z.literal(1),sourceText:z.string().min(1).max(4096),locale:z.string().min(2).max(64),direction:z.enum(['auto','ltr','rtl']),writingMode:z.enum(['horizontal-tb','vertical-rl']),spans:z.array(z.strictObject({start:z.number().int().nonnegative(),end:z.number().int().positive(),styleId:z.string().regex(/^[a-z0-9-]{1,96}$/u)})).max(128)});
+const preparedOutput=z.strictObject({ok:z.literal(true),text:textOutput,graphemes:z.array(z.strictObject({start:z.number().int().nonnegative(),end:z.number().int().positive(),text:z.string().min(1).max(4096)})).min(1).max(4096),accessibilityText:z.string().max(4096)});
+const editorialRequest=z.strictObject({text:z.unknown(),motion:z.unknown()});
+const editorialOutput=z.strictObject({spec:EditorialMotionSpec,text:textOutput,groups:z.array(z.string().min(1).max(4096)).min(1).max(5)});
+function checkTextLimit(input){
+ const text=input?.sourceText;
+ // Conservative limit for grapheme-object output, before invoking ICU.
+ if(typeof text==='string'&&text.length>4096)fail('C8_INPUT_LIMIT');
+ if(typeof text==='string'&&/[\uD800-\uDFFF]/u.test(text))fail('C8_INPUT_INVALID');
+}
+function typography(input){
+ checkTextLimit(input);
+ const raw=prepareGraphicsText(input);
+ if(!raw.ok)fail(raw.code);
+ const result=outputParse(preparedOutput,raw);
+ if(!isDeepStrictEqual(result.text,input)||result.accessibilityText!==result.text.sourceText)fail('C8_OUTPUT_INVALID');
+ let cursor=0;
+ for(const g of result.graphemes){
+  if(g.start!==cursor||g.end!==g.start+g.text.length||g.text!==result.text.sourceText.slice(g.start,g.end))fail('C8_OUTPUT_INVALID');
+  cursor=g.end;
+ }
+ if(cursor!==result.text.sourceText.length)fail('C8_OUTPUT_INVALID');
+ return result;
+}
+function editorial(input){
+ const req=editorialRequest.parse(input),prepared=typography(req.text),spec=EditorialMotionSpec.parse(req.motion);
+ const result=outputParse(editorialOutput,compileEditorialMotion(prepared.text,spec));
+ if(!isDeepStrictEqual(result.text,prepared.text)||!isDeepStrictEqual(result.spec,spec)||result.groups.length!==spec.groups.length)fail('C8_OUTPUT_INVALID');
+ const boundaries=new Set([0,...prepared.graphemes.map(g=>g.end)]);
+ let cursor=0;
+ for(const [i,g] of spec.groups.entries()){
+  if(g.start!==cursor||!boundaries.has(g.end)||g.end<=g.start||result.groups[i]!==prepared.text.sourceText.slice(g.start,g.end))fail('C8_OUTPUT_INVALID');
+  cursor=g.end;
+ }
+ if(cursor!==prepared.text.sourceText.length||spec.staggerMs*(spec.groups.length-1)>=spec.durationMs)fail('C8_OUTPUT_INVALID');
+ return result;
+}
+
 function context(ctx) {
   if (!ctx || typeof ctx !== 'object' || types.isProxy(ctx)) fail('C8_CONTEXT_INVALID');
   const read = key => { const d = Object.getOwnPropertyDescriptor(ctx,key); if (!d || !('value' in d)) fail('C8_CONTEXT_INVALID'); return d.value; };
@@ -146,16 +190,16 @@ function wrap(fn) {
 }
 function deepFreeze(v) { if(v && typeof v==='object' && !Object.isFrozen(v)){for(const child of Object.values(v))deepFreeze(child);Object.freeze(v);}return v; }
 // The host supplies the exact manifest and upstream validator. This function does not authorize execution.
-export function createCandidatePackage(manifest, validateCapabilityPackage) {
+function createPackage(manifest, validateCapabilityPackage, selectedIds, handlers) {
   if (typeof validateCapabilityPackage !== 'function') fail('C8_VALIDATOR_REQUIRED');
   const m=jsonSnapshot(manifest,maxInput,'C8_MANIFEST_INVALID');
-  if (m?.packageName!==packageIdentity.packageName || m.version!==packageIdentity.version || m.contractVersion!==packageIdentity.contractVersion || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
-      new Set(m.capabilities.map(c=>c?.id)).size!==ids.length ||
-      m.capabilities.some(c=>!c || !ids.includes(c.id) || c.kind!=='tool' || !Array.isArray(c.sideEffects) || c.sideEffects.length ||
+  if (m?.packageName!==packageIdentity.packageName || m.version!==packageIdentity.version || m.contractVersion!==packageIdentity.contractVersion || !Array.isArray(m.capabilities) || m.capabilities.length!==selectedIds.length ||
+      new Set(m.capabilities.map(c=>c?.id)).size!==selectedIds.length ||
+      m.capabilities.some(c=>!c || !selectedIds.includes(c.id) || c.kind!=='tool' || !Array.isArray(c.sideEffects) || c.sideEffects.length ||
       c.idempotency!=='idempotent' || c.retryable!==false || c.compensatable!==false ||
       !Array.isArray(c.permissions) || c.permissions.length===0 || c.permissions.some(p=>typeof p!=='string'||!p.trim()) || new Set(c.permissions).size!==c.permissions.length || typeof c.requiresApproval!=='boolean' ||
       !['low','medium','high','critical'].includes(c.risk))) fail('C8_MANIFEST_INVALID');
-  const executors=Object.freeze(Object.assign(Object.create(null),{[ids[0]]:wrap(score),[ids[1]]:wrap(plan),[ids[2]]:wrap(spatial)}));
+  const executors=Object.freeze(Object.assign(Object.create(null),Object.fromEntries(selectedIds.map((id,i)=>[id,wrap(handlers[i])]))));
   const original=jsonSnapshot(m,maxInput,'C8_MANIFEST_INVALID');
   const checked=validateCapabilityPackage({manifest:m,executors});
   // The host supplies the trusted upstream validator. Refuse silent defaults,
@@ -165,3 +209,6 @@ export function createCandidatePackage(manifest, validateCapabilityPackage) {
   if (!isDeepStrictEqual(original,normalized)||!isDeepStrictEqual(normalized.capabilities,contracts)) fail('C8_VALIDATOR_RESULT_INVALID');
   return Object.freeze({manifest:deepFreeze(normalized),executors});
 }
+
+export function createCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,ids,[score,plan,spatial]);}
+export function createTypographyCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,typographyIds,[score,plan,spatial,typography,editorial]);}
