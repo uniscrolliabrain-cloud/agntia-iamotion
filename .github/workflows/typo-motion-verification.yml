@@ -32,6 +32,11 @@ jobs:
           C8_ARTIFACT_DIR: ${{ runner.temp }}/iamotion-c8-candidate
       - run: node lab/scripts/profile-conversation.mjs
       - run: bash lab/scripts/verify-conversation-browser.sh
+      - name: Install audiovisual fixture toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          ffmpeg -hide_banner -decoders | grep -w librsvg
       - run: bash lab/scripts/verify-cinematic-fixture.sh "${{ runner.temp }}/iamotion-av01"
       - uses: actions/upload-artifact@v4
         with:
