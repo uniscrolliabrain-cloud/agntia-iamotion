@@ -28,3 +28,5 @@ jobs:
           sparse-checkout: packages/domain/src
           persist-credentials: false
       - run: bash integration/capability-export-c8/verify-consumer.sh .c8-parent
+      - run: node lab/scripts/profile-conversation.mjs
+      - run: bash lab/scripts/verify-conversation-browser.sh
