@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: uniscrolliabrain-cloud/agente
-          ref: d5cb375cac2804f620bc09340081599b6a0c8298
+          ref: c80ec7f23141e13dc2391158fa5b9933b86e966b
           path: .c8-parent
           sparse-checkout: packages/domain/src
           persist-credentials: false

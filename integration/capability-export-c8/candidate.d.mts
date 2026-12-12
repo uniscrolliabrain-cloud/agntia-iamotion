@@ -1,0 +1,18 @@
+/** Structural bridge only. The host supplies its original C8 validator and approved manifest. */
+export declare const packageIdentity: Readonly<{packageName:string;version:string;contractVersion:1}>;
+export declare const ids: readonly [
+ 'iamotion.conversation.score.compile',
+ 'iamotion.conversation.plan.compile',
+ 'iamotion.spatial.plan.validate'
+];
+export interface CandidateExecutionContext {
+ tenantId:string;
+ actorId:string;
+ idempotencyKey:string;
+ signal:AbortSignal;
+}
+export type CandidateExecutor=(input:unknown,context:CandidateExecutionContext)=>Promise<{output:unknown}>;
+export declare function createCandidatePackage<M>(
+ manifest:unknown,
+ validateCapabilityPackage:(raw:{manifest:unknown;executors:unknown})=>{manifest:M;capabilities:readonly unknown[]}
+):{manifest:M;executors:Readonly<Record<string,CandidateExecutor>>};

@@ -1,6 +1,6 @@
 {
   "name": "@agntia/motion",
-  "version": "0.0.1-alpha.0",
+  "version": "0.0.1-alpha.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -10,12 +10,20 @@
       "types": "./dist/factory/graphics/conversation/index.d.ts",
       "default": "./dist/factory/graphics/conversation/index.js"
     },
-    "./conversation/ornamental.css": "./src/factory/graphics/conversation/ornamental.css"
+    "./conversation/ornamental.css": "./src/factory/graphics/conversation/ornamental.css",
+    "./c8": {
+      "node": {
+        "types": "./integration/capability-export-c8/candidate.d.mts",
+        "default": "./integration/capability-export-c8/candidate.mjs"
+      }
+    }
   },
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "src/factory/graphics/conversation/ornamental.css"
+    "src/factory/graphics/conversation/ornamental.css",
+    "integration/capability-export-c8/candidate.mjs",
+    "integration/capability-export-c8/candidate.d.mts"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

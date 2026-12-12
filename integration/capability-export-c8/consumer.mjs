@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCandidatePackage,ids} from './candidate.mjs';
+import {createCandidatePackage,ids,packageIdentity} from '@agntia/motion/c8';
 import {validateCapabilityPackage} from './upstream/capability-package.ts';
-const manifest=()=>({packageName:'@agntia/motion',version:'0.0.1-alpha.0',contractVersion:1,origin:'synthetic-fixture-only',
+const manifest=()=>({...packageIdentity,origin:'synthetic-fixture-only',
  capabilities:ids.map(id=>({id,version:'1.0.0',name:id,description:'synthetic contract, not authorized',kind:'tool',
  inputs:{},outputs:{},preconditions:[],sideEffects:[],permissions:['fixture.only'],risk:'low',cost:{},idempotency:'idempotent',
  retryable:false,compensatable:false,requiresApproval:true,tags:['fixture']}))});
@@ -28,3 +28,4 @@ test('AbortSignal brand and intrinsic state are checked without invoking shadow 
 test('oversized strings, arrays, cycles and deep values are rejected before compiler',async()=>{const f=make().executors[ids[0]],cycle={};cycle.self=cycle;let nested={};for(let i=0;i<18;i++)nested={a:nested};for(const bad of [{...score(),extra:'x'.repeat(262145)},{...score(),extra:new Array(50001)},{...score(),extra:cycle},{...score(),extra:nested}])await assert.rejects(f(bad,ctx()),/C8_INPUT_INVALID/);});
 test('max-size plan families preserve all slot ids and deterministic timing',async()=>{const f=make().executors[ids[1]];for(const [family,role] of [['editorial','paragraph'],['tree','node'],['comparison','column'],['table','row'],['bars','bar'],['process','step']]){const slots=Array.from({length:128},(_,i)=>family==='editorial'?{id:'s'+i,role,depth:0}:family==='tree'?{id:'s'+i,role:i===0?'root':role,depth:i===0?0:1+i%16}:{id:'s'+i,role,group:i});for(const budgetMs of [0,1,160,1200]){const req=request(family,slots,{budgetMs}),a=await f(req,ctx());assert.deepEqual(a.output.slots,slots.map(s=>s.id));assert.ok(a.output.arrival.durationMs<=budgetMs);assert.deepEqual(a,await f(req,ctx()));}}});
 test('128-node score chain and parallel scheduling remain deterministic at transport limit',async()=>{const f=make().executors[ids[0]],slots=Array.from({length:128},(_,i)=>'s'+i),cues=slots.map((id,i)=>({...cue(id,i?[slots[i-1]]:[]),durationMs:1})),s={version:1,slots,budgetMs:128,cues};const a=await f(s,ctx());assert.equal(a.output.durationMs,128);assert.deepEqual(a,await f({...s,cues:[...cues].reverse()},ctx()));});
+test('installed node-only entry matches actual package version and has no default authority',async()=>{assert.equal(packageIdentity.packageName,'@agntia/motion');assert.equal(packageIdentity.version,'0.0.1-alpha.1');assert.equal(packageIdentity.contractVersion,1);const c8=await import('@agntia/motion/c8');assert.equal('manifest' in c8,false);assert.equal('executors' in c8,false);assert.equal('createCandidatePackage' in await import('@agntia/motion'),false);assert.equal('createCandidatePackage' in await import('@agntia/motion/conversation'),false);assert.match(import.meta.resolve('@agntia/motion/c8'),/node_modules\/.*candidate\.mjs$/);});

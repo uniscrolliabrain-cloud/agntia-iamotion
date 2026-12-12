@@ -1,9 +1,12 @@
-// Source-only C8 candidate. Not a package manifest, not an authority port.
+// Node-only C8 candidate factory. Not a package manifest, not an authority port.
+import { createRequire } from 'node:module';
 import { types, isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
 import { compileSpatialChoreography, SpatialChoreographySchema } from '@agntia/motion';
 
+const metadata = createRequire(import.meta.url)('../../package.json');
+export const packageIdentity = Object.freeze({packageName: metadata.name,version: metadata.version,contractVersion: 1});
 export const ids = Object.freeze([
   'iamotion.conversation.score.compile',
   'iamotion.conversation.plan.compile',
@@ -146,7 +149,7 @@ function deepFreeze(v) { if(v && typeof v==='object' && !Object.isFrozen(v)){for
 export function createCandidatePackage(manifest, validateCapabilityPackage) {
   if (typeof validateCapabilityPackage !== 'function') fail('C8_VALIDATOR_REQUIRED');
   const m=jsonSnapshot(manifest,maxInput,'C8_MANIFEST_INVALID');
-  if (m?.packageName!=='@agntia/motion' || m.version!=='0.0.1-alpha.0' || m.contractVersion!==1 || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
+  if (m?.packageName!==packageIdentity.packageName || m.version!==packageIdentity.version || m.contractVersion!==packageIdentity.contractVersion || !Array.isArray(m.capabilities) || m.capabilities.length!==ids.length ||
       new Set(m.capabilities.map(c=>c?.id)).size!==ids.length ||
       m.capabilities.some(c=>!c || !ids.includes(c.id) || c.kind!=='tool' || !Array.isArray(c.sideEffects) || c.sideEffects.length ||
       c.idempotency!=='idempotent' || c.retryable!==false || c.compensatable!==false ||
