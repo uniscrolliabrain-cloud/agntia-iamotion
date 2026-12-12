@@ -2,10 +2,10 @@ import {z} from 'zod';
 const unit=z.number().finite().min(0).max(1);
 const id=z.string().min(1).max(96);
 const tile=z.strictObject({id,group:id,weight:z.number().finite().min(.1).max(8),depth:z.number().int().min(0).max(8),relation:unit});
-const Layout=z.strictObject({width:z.number().finite().min(120).max(8192),height:z.number().finite().min(120).max(8192),gap:z.number().finite().min(0).max(32),tiles:z.array(tile).min(1).max(32)});
+export const SpatialTileLayoutSchema=z.strictObject({width:z.number().finite().min(120).max(8192),height:z.number().finite().min(120).max(8192),gap:z.number().finite().min(0).max(32),tiles:z.array(tile).min(1).max(32)});
 export type SpatialTilePose={id:string;group:string;x:number;y:number;width:number;height:number;opacity:number;depth:number};
 export function layoutSpatialTiles(input:unknown):SpatialTilePose[]{
- const s=Layout.parse(input);if(new Set(s.tiles.map(t=>t.id)).size!==s.tiles.length)throw Error('DUPLICATE_TILE');
+ const s=SpatialTileLayoutSchema.parse(input);if(new Set(s.tiles.map(t=>t.id)).size!==s.tiles.length)throw Error('DUPLICATE_TILE');
  const out:SpatialTilePose[]=[];
  function split(tiles:typeof s.tiles,x:number,y:number,w:number,h:number){
  if(tiles.length===1){const t=tiles[0];out.push({id:t.id,group:t.group,x,y,width:w,height:h,opacity:1,depth:t.depth});return;}

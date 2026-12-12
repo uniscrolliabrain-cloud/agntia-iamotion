@@ -19,3 +19,6 @@ export declare function createCandidatePackage<M>(
 
 export declare const typographyIds: readonly [...typeof ids,'iamotion.graphics.text.prepare','iamotion.editorial.motion.compile'];
 export declare const createTypographyCandidatePackage: typeof createCandidatePackage;
+
+export declare const graphicsIds: readonly [...typeof typographyIds,'iamotion.graphics.composition.validate','iamotion.spatial.tiles.layout'];
+export declare const createGraphicsCandidatePackage: typeof createCandidatePackage;

@@ -1,4 +1,4 @@
-import {createCandidatePackage,createTypographyCandidatePackage,packageIdentity,ids} from '@agntia/motion/c8';
+import {createCandidatePackage,createTypographyCandidatePackage,createGraphicsCandidatePackage,packageIdentity,ids} from '@agntia/motion/c8';
 import {validateCapabilityPackage,type CapabilityPackage,type CapabilityExecutionContext} from './upstream/capability-package.ts';
 const raw:unknown={...packageIdentity,origin:'synthetic-type-fixture',capabilities:[]};
 export function bindCandidate(manifest:unknown):CapabilityPackage {
@@ -12,4 +12,8 @@ void raw;
 
 export function bindTypographyCandidate(manifest:unknown):CapabilityPackage {
  return createTypographyCandidatePackage(manifest,validateCapabilityPackage);
+}
+
+export function bindGraphicsCandidate(manifest:unknown):CapabilityPackage {
+ return createGraphicsCandidatePackage(manifest,validateCapabilityPackage);
 }

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { types, isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
-import { compileSpatialChoreography, SpatialChoreographySchema, prepareGraphicsText, compileEditorialMotion, EditorialMotionSpec } from '@agntia/motion';
+import { compileSpatialChoreography, SpatialChoreographySchema, prepareGraphicsText, compileEditorialMotion, EditorialMotionSpec, CompositionProjectSchema, validateCompositionProject, SpatialTileLayoutSchema, layoutSpatialTiles } from '@agntia/motion';
 
 const metadata = createRequire(import.meta.url)('../../package.json');
 export const packageIdentity = Object.freeze({packageName: metadata.name,version: metadata.version,contractVersion: 1});
@@ -17,10 +17,14 @@ export const typographyIds = Object.freeze([...ids,
   'iamotion.graphics.text.prepare',
   'iamotion.editorial.motion.compile',
 ]);
+export const graphicsIds = Object.freeze([...typographyIds,
+  'iamotion.graphics.composition.validate',
+  'iamotion.spatial.tiles.layout',
+]);
 const fail = code => { throw new Error(code); };
 const allowed = new Set(['DUPLICATE_SLOT','DUPLICATE_CUE','DUPLICATE_DEPENDENCY','UNKNOWN_SLOT',
   'UNKNOWN_DEPENDENCY','CUE_CYCLE','SCORE_BUDGET','CHANNEL_CONFLICT','INVALID_EDITORIAL_SLOT',
-  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET','INVALID_GRAPHICS_TEXT','INVALID_TEXT_LOCALE','INVALID_TEXT_SPAN','INVALID_EDITORIAL_GROUP','INVALID_EDITORIAL_TIMELINE']);
+  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET','INVALID_GRAPHICS_TEXT','INVALID_TEXT_LOCALE','INVALID_TEXT_SPAN','INVALID_EDITORIAL_GROUP','INVALID_EDITORIAL_TIMELINE','INVALID_COMPOSITION_PROJECT','FPS_NOT_REDUCED','INVALID_COMPOSITION_IDS','PROJECT_LAYER_LIMIT','DUPLICATE_COMPOSITION_LAYER','INVALID_LAYER_INTERVAL','UNKNOWN_LAYER_PARENT','INVALID_LAYER_MASK','UNKNOWN_NESTED_COMPOSITION','COMPOSITION_DEPENDENCY_CYCLE','DUPLICATE_TILE','TILE_LAYOUT_TOO_SMALL']);
 const maxInput = 256 * 1024, maxOutput = 512 * 1024;
 const aborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted').get;
 function signalAborted(signal) { try { return aborted.call(signal); } catch { fail('C8_CONTEXT_INVALID'); } }
@@ -159,6 +163,41 @@ function editorial(input){
  return result;
 }
 
+
+const compositionOutput=z.strictObject({ok:z.literal(true),project:CompositionProjectSchema,dependencyOrder:z.array(z.string().min(1).max(193)).min(1).max(288)});
+function composition(input){
+ const spec=CompositionProjectSchema.parse(input);
+ const raw=validateCompositionProject(spec);
+ if(!raw.ok)fail(raw.code);
+ const result=outputParse(compositionOutput,raw);
+ if(!isDeepStrictEqual(result.project,spec))fail('C8_OUTPUT_INVALID');
+ // Check the emitted topological witness, not a second compiler.
+ const order=new Map(result.dependencyOrder.map((id,i)=>[id,i]));
+ const expected=new Set(spec.compositions.flatMap(c=>[c.id,...c.layers.map(l=>c.id+'/'+l.id)]));
+ if(order.size!==result.dependencyOrder.length||order.size!==expected.size||[...expected].some(id=>!order.has(id)))fail('C8_OUTPUT_INVALID');
+ const precedes=(dependency,dependent)=>order.has(dependency)&&order.has(dependent)&&order.get(dependency)<order.get(dependent);
+ for(const c of spec.compositions)for(const l of c.layers){
+  const key=c.id+'/'+l.id;
+  if(!precedes(key,c.id)||l.parentId&&!precedes(c.id+'/'+l.parentId,key)||l.maskId&&!precedes(c.id+'/'+l.maskId,key)||l.kind==='composition'&&!precedes(l.compositionId,key))fail('C8_OUTPUT_INVALID');
+ }
+ return result;
+}
+const tileOutput=z.array(z.strictObject({id:z.string().min(1).max(96),group:z.string().min(1).max(96),x:z.number().finite(),y:z.number().finite(),width:z.number().finite().positive(),height:z.number().finite().positive(),opacity:z.literal(1),depth:z.number().int().min(0).max(8)})).min(1).max(32);
+function tiles(input){
+ const spec=SpatialTileLayoutSchema.parse(input),out=outputParse(tileOutput,layoutSpatialTiles(spec));
+ const eps=1e-8; // Float64 roundoff, CSS pixel units.
+ if(out.length!==spec.tiles.length)fail('C8_OUTPUT_INVALID');
+ for(const [i,p] of out.entries()){
+  const source=spec.tiles[i];
+  if(p.id!==source.id||p.group!==source.group||p.depth!==source.depth||p.x< -eps||p.y< -eps||p.x+p.width>spec.width+eps||p.y+p.height>spec.height+eps||p.width<1-eps||p.height<1-eps)fail('C8_OUTPUT_INVALID');
+  for(const q of out.slice(0,i)){
+   const separated=p.x+p.width+spec.gap<=q.x+eps||q.x+q.width+spec.gap<=p.x+eps||p.y+p.height+spec.gap<=q.y+eps||q.y+q.height+spec.gap<=p.y+eps;
+   if(!separated)fail('C8_OUTPUT_INVALID');
+  }
+ }
+ return out;
+}
+
 function context(ctx) {
   if (!ctx || typeof ctx !== 'object' || types.isProxy(ctx)) fail('C8_CONTEXT_INVALID');
   const read = key => { const d = Object.getOwnPropertyDescriptor(ctx,key); if (!d || !('value' in d)) fail('C8_CONTEXT_INVALID'); return d.value; };
@@ -212,3 +251,5 @@ function createPackage(manifest, validateCapabilityPackage, selectedIds, handler
 
 export function createCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,ids,[score,plan,spatial]);}
 export function createTypographyCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,typographyIds,[score,plan,spatial,typography,editorial]);}
+
+export function createGraphicsCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,graphicsIds,[score,plan,spatial,typography,editorial,composition,tiles]);}
