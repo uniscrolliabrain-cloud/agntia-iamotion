@@ -22,3 +22,6 @@ export declare const createTypographyCandidatePackage: typeof createCandidatePac
 
 export declare const graphicsIds: readonly [...typeof typographyIds,'iamotion.graphics.composition.validate','iamotion.spatial.tiles.layout'];
 export declare const createGraphicsCandidatePackage: typeof createCandidatePackage;
+
+export declare const visualIds: readonly [...typeof graphicsIds,'iamotion.graphics.shape.validate','iamotion.graphics.shape.morph.negotiate','iamotion.graphics.shape.svg.serialize','iamotion.materials.optical.resolve'];
+export declare const createVisualCandidatePackage: typeof createCandidatePackage;

@@ -3,13 +3,14 @@ const u=z.number().finite().min(0).max(1);
 const rgb=z.tuple([u,u,u]);
 export const OpticalPolicy=z.strictObject({glass:z.boolean(),refraction:z.boolean(),reducedMotion:z.boolean(),intensity:u,maxGlassLayers:z.number().int().min(0).max(8)});
 const Layer=z.strictObject({id:z.string().min(1).max(96),depth:z.number().int().min(0).max(8),focus:u,relation:u,press:u,base:rgb,ink:rgb,backdrop:rgb});
+export const OpticalLayersSchema=z.array(Layer).max(64);
 type RGB=z.infer<typeof rgb>;
 const linear=(x:number)=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
 const luminance=(c:RGB)=>.2126*linear(c[0])+.7152*linear(c[1])+.0722*linear(c[2]);
 const quantize=(c:RGB):RGB=>c.map(v=>Math.round(v*255)/255) as RGB;
 const blend=(a:RGB,b:RGB,t:number):RGB=>[a[0]*t+b[0]*(1-t),a[1]*t+b[1]*(1-t),a[2]*t+b[2]*(1-t)];
 export function resolveOpticalLayers(input:unknown,policyInput:unknown){
- const layers=z.array(Layer).max(64).parse(input),p=OpticalPolicy.parse(policyInput);
+ const layers=OpticalLayersSchema.parse(input),p=OpticalPolicy.parse(policyInput);
  if(new Set(layers.map(l=>l.id)).size!==layers.length)throw Error('DUPLICATE_OPTICAL_LAYER');
  const selected=new Set([...layers].filter(l=>l.focus+l.press+l.relation>0).sort((a,b)=>(b.focus*3+b.press*2+b.relation)-(a.focus*3+a.press*2+a.relation)||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,p.maxGlassLayers).map(l=>l.id));
  return layers.map(l=>{

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { types, isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { compileConversationScore, instantiateConversationPlan, ConversationScoreSchema } from '@agntia/motion/conversation';
-import { compileSpatialChoreography, SpatialChoreographySchema, prepareGraphicsText, compileEditorialMotion, EditorialMotionSpec, CompositionProjectSchema, validateCompositionProject, SpatialTileLayoutSchema, layoutSpatialTiles } from '@agntia/motion';
+import { compileSpatialChoreography, SpatialChoreographySchema, prepareGraphicsText, compileEditorialMotion, EditorialMotionSpec, CompositionProjectSchema, validateCompositionProject, SpatialTileLayoutSchema, layoutSpatialTiles, ShapeSpecSchema, validateShape, negotiateShapeMorph, serializeShapeSvg, OpticalPolicy, OpticalLayersSchema, resolveOpticalLayers } from '@agntia/motion';
 
 const metadata = createRequire(import.meta.url)('../../package.json');
 export const packageIdentity = Object.freeze({packageName: metadata.name,version: metadata.version,contractVersion: 1});
@@ -21,10 +21,16 @@ export const graphicsIds = Object.freeze([...typographyIds,
   'iamotion.graphics.composition.validate',
   'iamotion.spatial.tiles.layout',
 ]);
+export const visualIds = Object.freeze([...graphicsIds,
+  'iamotion.graphics.shape.validate',
+  'iamotion.graphics.shape.morph.negotiate',
+  'iamotion.graphics.shape.svg.serialize',
+  'iamotion.materials.optical.resolve',
+]);
 const fail = code => { throw new Error(code); };
 const allowed = new Set(['DUPLICATE_SLOT','DUPLICATE_CUE','DUPLICATE_DEPENDENCY','UNKNOWN_SLOT',
   'UNKNOWN_DEPENDENCY','CUE_CYCLE','SCORE_BUDGET','CHANNEL_CONFLICT','INVALID_EDITORIAL_SLOT',
-  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET','INVALID_GRAPHICS_TEXT','INVALID_TEXT_LOCALE','INVALID_TEXT_SPAN','INVALID_EDITORIAL_GROUP','INVALID_EDITORIAL_TIMELINE','INVALID_COMPOSITION_PROJECT','FPS_NOT_REDUCED','INVALID_COMPOSITION_IDS','PROJECT_LAYER_LIMIT','DUPLICATE_COMPOSITION_LAYER','INVALID_LAYER_INTERVAL','UNKNOWN_LAYER_PARENT','INVALID_LAYER_MASK','UNKNOWN_NESTED_COMPOSITION','COMPOSITION_DEPENDENCY_CYCLE','DUPLICATE_TILE','TILE_LAYOUT_TOO_SMALL']);
+  'INVALID_TREE_SLOT','INVALID_FAMILY_ROLE','MISSING_FAMILY_CONTENT','INVALID_SPATIAL_ID','SPATIAL_CASCADE_BUDGET','INVALID_GRAPHICS_TEXT','INVALID_TEXT_LOCALE','INVALID_TEXT_SPAN','INVALID_EDITORIAL_GROUP','INVALID_EDITORIAL_TIMELINE','INVALID_COMPOSITION_PROJECT','FPS_NOT_REDUCED','INVALID_COMPOSITION_IDS','PROJECT_LAYER_LIMIT','DUPLICATE_COMPOSITION_LAYER','INVALID_LAYER_INTERVAL','UNKNOWN_LAYER_PARENT','INVALID_LAYER_MASK','UNKNOWN_NESTED_COMPOSITION','COMPOSITION_DEPENDENCY_CYCLE','DUPLICATE_TILE','TILE_LAYOUT_TOO_SMALL','INVALID_SHAPE','SHAPE_RADIUS_OUT_OF_RANGE','INVALID_PATH_TOPOLOGY','UNORDERED_GRADIENT','INVALID_SVG_VIEWPORT','DUPLICATE_OPTICAL_LAYER']);
 const maxInput = 256 * 1024, maxOutput = 512 * 1024;
 const aborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted').get;
 function signalAborted(signal) { try { return aborted.call(signal); } catch { fail('C8_CONTEXT_INVALID'); } }
@@ -198,6 +204,52 @@ function tiles(input){
  return out;
 }
 
+
+const shapeResult=z.strictObject({ok:z.literal(true),shape:ShapeSpecSchema});
+function shape(input){
+ const raw=validateShape(input);
+ if(!raw.ok)fail(raw.code);
+ const result=outputParse(shapeResult,raw);
+ // Schema may materialize the documented rect radius default.
+ if(!isDeepStrictEqual(result.shape,ShapeSpecSchema.parse(input)))fail('C8_OUTPUT_INVALID');
+ return result;
+}
+const morphRequest=z.strictObject({from:z.unknown(),to:z.unknown()});
+const morphResult=z.strictObject({mode:z.enum(['morph','crossfade'])});
+function morph(input){
+ const req=morphRequest.parse(input),from=shape(req.from).shape,to=shape(req.to).shape;
+ // Invalid shapes are rejected, not a silently successful mode.
+ return outputParse(morphResult,negotiateShapeMorph(from,to));
+}
+const svgRequest=z.strictObject({shape:z.unknown(),canvas:z.unknown()});
+const svgResult=z.strictObject({ok:z.literal(true),svg:z.string().min(1).max(180000)});
+function svg(input){
+ const req=svgRequest.parse(input),spec=shape(req.shape).shape;
+ const raw=serializeShapeSvg(spec,req.canvas);
+ if(!raw.ok)fail(raw.code);
+ // Output is a bounded, standalone SVG generated from typed geometry,
+ // not user markup. Host must use isolated image decoding, not innerHTML.
+ return outputParse(svgResult,raw);
+}
+const opticalRequest=z.strictObject({layers:OpticalLayersSchema,policy:OpticalPolicy});
+const unit=z.number().finite().min(0).max(1),rgb=z.tuple([unit,unit,unit]);
+const opticalResult=z.array(z.strictObject({id:z.string().min(1).max(96),alpha:z.number().min(.58).max(1),contentOpacity:z.literal(1),blurPx:z.number().min(0).max(18.000001),refractionPx:z.number().min(0).max(5.000001),roughness:unit,edgeLight:unit,depth:z.number().int().min(0).max(8),readable:z.boolean(),base:rgb,ink:rgb})).max(64);
+function optical(input){
+ const req=opticalRequest.parse(input),out=outputParse(opticalResult,resolveOpticalLayers(req.layers,req.policy));
+ if(out.length!==req.layers.length||out.filter(p=>p.alpha<1).length>req.policy.maxGlassLayers)fail('C8_OUTPUT_INVALID');
+ for(const [i,p] of out.entries()){
+  const l=req.layers[i],eps=1e-8,glass=(1-p.alpha)/.42;
+  if(p.id!==l.id||p.depth!==l.depth||!isDeepStrictEqual(p.base,l.base)||!isDeepStrictEqual(p.ink,l.ink)||
+   (!req.policy.glass||req.policy.intensity===0)&&p.alpha!==1||
+   (!req.policy.refraction||req.policy.reducedMotion)&&p.refractionPx!==0||
+   Math.abs(p.blurPx-glass*18)>eps||Math.abs(p.refractionPx-(req.policy.refraction&&!req.policy.reducedMotion?glass*5:0))>eps||
+   glass>Math.min(1,l.focus*.5+l.press*.7+l.relation*.2)*req.policy.intensity+eps||
+   !p.readable&&p.alpha!==1)fail('C8_OUTPUT_INVALID');
+ }
+ // The readable flag is a model diagnostic, not WCAG or renderer certification.
+ return out;
+}
+
 function context(ctx) {
   if (!ctx || typeof ctx !== 'object' || types.isProxy(ctx)) fail('C8_CONTEXT_INVALID');
   const read = key => { const d = Object.getOwnPropertyDescriptor(ctx,key); if (!d || !('value' in d)) fail('C8_CONTEXT_INVALID'); return d.value; };
@@ -253,3 +305,5 @@ export function createCandidatePackage(manifest,validateCapabilityPackage){retur
 export function createTypographyCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,typographyIds,[score,plan,spatial,typography,editorial]);}
 
 export function createGraphicsCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,graphicsIds,[score,plan,spatial,typography,editorial,composition,tiles]);}
+
+export function createVisualCandidatePackage(manifest,validateCapabilityPackage){return createPackage(manifest,validateCapabilityPackage,visualIds,[score,plan,spatial,typography,editorial,composition,tiles,shape,morph,svg,optical]);}
