@@ -16,11 +16,10 @@ const srgb=(x:number)=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
 function mix(a:RGB,b:RGB,t:number):RGB{return [0,1,2].map(i=>srgb(lin(a[i])*(1-t)+lin(b[i])*t)) as RGB;}
 export function blendAmbientFrames(a:AmbientFrame,b:AmbientFrame,progress:number):AmbientFrame{
  if(!Number.isFinite(progress))throw Error('INVALID_AMBIENT_PROGRESS');
- const t=clamp(progress);
- // Exact detached endpoints, excluding invisible lights as in the blend.
- if(t===0||t===1){const f=structuredClone(t===0?a:b);return {...f,lights:f.lights.filter(l=>l.strength>0)};}
- const e=t*t*(3-2*t),old=new Map(a.lights.map(l=>[l.id,l])),next=new Map(b.lights.map(l=>[l.id,l]));
+ const t=clamp(progress),e=t*t*(3-2*t),old=new Map(a.lights.map(l=>[l.id,l])),next=new Map(b.lights.map(l=>[l.id,l]));
  const ids=[...new Set([...old.keys(),...next.keys()])];if(ids.length>16)throw Error('AMBIENT_BLEND_BUDGET');
+ // Preserve budget validation even for exact detached endpoints.
+ if(t===0||t===1){const f=structuredClone(t===0?a:b);return {...f,lights:f.lights.filter(l=>l.strength>0)};}
  return {base:mix(a.base,b.base,e),lights:ids.map(id=>{const x=old.get(id),y=next.get(id),p=x??{...y!,strength:0},q=y??{...x!,strength:0},m=(a:number,b:number)=>a+(b-a)*e;return {id,color:mix(p.color,q.color,e),x:m(p.x,q.x),y:m(p.y,q.y),radius:m(p.radius,q.radius),strength:m(p.strength,q.strength)};}).filter(l=>l.strength>0)};
 }
 export function ambientCss(frame:AmbientFrame){
