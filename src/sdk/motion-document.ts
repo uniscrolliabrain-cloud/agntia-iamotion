@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {LocalMediaTimelineSchema,compileLocalMediaTimeline} from './local-media.js';
 import {AestheticSceneSchema} from '../factory/graphics/aesthetic-runtime.js';
 import {CinematicSequenceSchema} from '../factory/graphics/cinematic-sequence.js';
 const Target=z.strictObject({previewId:z.string().min(1).max(120),componentId:z.string().min(1).max(160),sourceRevision:z.string().regex(/^[a-f0-9]{40}$/)});
@@ -6,7 +7,7 @@ const Composition=z.discriminatedUnion('kind',[
  z.strictObject({kind:z.literal('scene'),spec:AestheticSceneSchema}),
  z.strictObject({kind:z.literal('film'),spec:CinematicSequenceSchema})
 ]);
-export const MotionDocumentSchema=z.strictObject({schemaVersion:z.literal(1),id:z.string().regex(/^[a-z][a-z0-9-]{0,63}$/),revision:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER-1),target:Target,composition:Composition});
+export const MotionDocumentSchema=z.strictObject({schemaVersion:z.literal(1),id:z.string().regex(/^[a-z][a-z0-9-]{0,63}$/),revision:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER-1),target:Target,composition:Composition,media:LocalMediaTimelineSchema.optional()});
 export type MotionDocument=z.infer<typeof MotionDocumentSchema>;
 const Command=z.strictObject({expectedRevision:z.number().int().nonnegative(),composition:Composition});
 const LayerId=z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
@@ -19,6 +20,7 @@ const Edit=z.discriminatedUnion('op',[
 ]);
 export const MotionEditSchema=z.strictObject({expectedRevision:z.number().int().nonnegative(),edits:z.array(Edit).min(1).max(64)});
 function validateIntervals(doc:MotionDocument){
+ if(doc.media){const duration=doc.composition.kind==='scene'?doc.composition.spec.durationMs:doc.composition.spec.shots.reduce((sum,s)=>sum+s.scene.durationMs-s.overlapMs,0);if(doc.media.durationTicks!==duration)throw Error('MEDIA_DOCUMENT_DURATION_MISMATCH');compileLocalMediaTimeline(doc.media,new Set(doc.media.assets.filter(a=>a.media.kind==='audio').map(a=>a.binaryId)),true);}
  if(doc.composition.kind!=='scene')return;
  const {layers,durationMs}=doc.composition.spec;
  const ids=new Set<string>();
@@ -48,6 +50,7 @@ export function createMotionDocumentStore(input:unknown){
  }
  const next=MotionDocumentSchema.parse({...current,composition:{kind:'scene',spec:{...spec,layers}}});
  const old=snapshot();const result=commit(next);past.push(old);if(past.length>64)past.shift();future.length=0;return result;
+ },setMedia(input:unknown){const command=z.strictObject({expectedRevision:z.number().int().nonnegative(),media:LocalMediaTimelineSchema.nullable()}).parse(input);guard(command.expectedRevision);const {media:oldMedia,...rest}=current;const next=MotionDocumentSchema.parse(command.media===null?rest:{...rest,media:command.media});const old=snapshot();const result=commit(next);past.push(old);if(past.length>64)past.shift();future.length=0;return result;
  },replace(input:unknown){const command=Command.parse(input);guard(command.expectedRevision);
  const next=MotionDocumentSchema.parse({...current,composition:command.composition});
  const old=snapshot();const result=commit(next);past.push(old);if(past.length>64)past.shift();future.length=0;return result;},
