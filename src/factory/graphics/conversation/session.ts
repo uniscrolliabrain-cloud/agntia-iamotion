@@ -38,9 +38,9 @@ export function createConversationCinematicSession(maxActive=64,registry?:Return
    return {frames,degradedScenes:result.degradedScenes};
   },
   snapshot(sceneId:string,generation:number){guard();const e=entries.get(sceneId);return e?.generation===generation?e.dual.snapshot():null;},
-  discover(sceneId:string,generation:number,viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>){
+  discover(sceneId:string,generation:number,viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>,intensity=1){
    guard();const e=entries.get(sceneId);if(!e||e.generation!==generation)return null;
-   const frame=e.dual.discover(viewportTop,viewportHeight,field,blend,stable||e.reduced,anchors);
+   const frame=e.dual.discover(viewportTop,viewportHeight,field,blend,stable||e.reduced,anchors,intensity);
    arrival.cancel(sceneId,generation);return frame;
   },
   remove(sceneId:string,generation:number){

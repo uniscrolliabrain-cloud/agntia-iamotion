@@ -20,9 +20,10 @@ export function createDualRendering(sceneId:string,generation:number,slots:reado
   for(const s of samples)if(s.sceneId===sceneId&&s.generation===generation&&known.has(key(s))&&Number.isFinite(s.progress)&&s.progress>=0&&s.progress<=1)current.set(key(s),{...s});
   return frame();
  },
- discover(viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>){
+ discover(viewportTop:number,viewportHeight:number,field:PerceptualField,blend=1,stable=false,anchors?:ReadonlyMap<string,number>,intensity=1){
   if(!Number.isFinite(blend)||blend<0||blend>1)throw Error('INVALID_HANDOFF_BLEND');
-  const targets=slots.map(s=>({s,p:samplePerceptualField(anchors?.get(s.slot)??s.anchor,viewportTop,viewportHeight,field,stable).intensity}));
+  if(!Number.isFinite(intensity)||intensity<0||intensity>1)throw Error('INVALID_SCROLL_INTENSITY');
+  const targets=slots.map(s=>({s,p:1-(1-samplePerceptualField(anchors?.get(s.slot)??s.anchor,viewportTop,viewportHeight,field,stable).intensity)*intensity}));
   if(stable){owner='static';handoff=undefined;handoffBlend=0;for(const {s} of targets)put(s,1);return frame();}
   if(owner!=='discovery'){handoff=new Map(current);handoffBlend=0;owner='discovery';}
   if(handoff&&blend<handoffBlend)throw Error('NON_MONOTONIC_HANDOFF');
