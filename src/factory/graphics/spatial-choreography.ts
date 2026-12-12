@@ -2,7 +2,7 @@ import {z} from 'zod';
 const unit=z.number().finite().min(0).max(1);
 const rect=z.strictObject({x:z.number().finite().min(-8192).max(8192),y:z.number().finite().min(-8192).max(8192),width:z.number().finite().min(1).max(8192),height:z.number().finite().min(1).max(8192)});
 const node=z.strictObject({id:z.string().min(1).max(96),group:z.string().min(1).max(96),order:z.number().int().min(0).max(64),depth:z.number().int().min(0).max(8),from:rect,to:rect,relation:unit,visibility:z.enum(['enter','exit','retain'])});
-export const SpatialChoreographySchema=z.strictObject({nodes:z.array(node).min(1).max(64),durationMs:z.number().int().min(120).max(1200),staggerMs:z.number().int().min(0).max(100),intensity:unit,focusId:z.string().optional(),reducedMotion:z.boolean()});
+export const SpatialChoreographySchema=z.strictObject({nodes:z.array(node).min(1).max(64),durationMs:z.number().int().min(120).max(1200),staggerMs:z.number().int().min(0).max(100),intensity:unit,focusId:z.string().min(1).max(96).optional(),reducedMotion:z.boolean()});
 export function compileSpatialChoreography(input:unknown){
  const s=SpatialChoreographySchema.parse(input);
  if(new Set(s.nodes.map(n=>n.id)).size!==s.nodes.length||s.focusId&&!s.nodes.some(n=>n.id===s.focusId))throw Error('INVALID_SPATIAL_ID');
