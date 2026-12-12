@@ -38,6 +38,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           ffmpeg -hide_banner -decoders | grep -w librsvg
       - run: bash lab/scripts/verify-cinematic-fixture.sh "${{ runner.temp }}/iamotion-av01"
+      - run: bash lab/scripts/verify-projected-film.sh "${{ runner.temp }}/iamotion-av02"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-av02-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-av02/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: iamotion-av01-${{ github.sha }}

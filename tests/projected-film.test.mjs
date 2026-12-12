@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {compileCinematicSequence,createProjectedFilmRenderer} from '../dist/index.js';
+const geometry={points:[[-1,0,0],[-.5,.4,0],[.5,-.4,0],[1,0,0]],segments:8,sides:8,width:.2,depth:.1,twist:1,wave:.1,phase:0};
+const field={seed:42,count:16,drag:2,speed:1,spring:5,flow:.5,vortex:0,frequency:4};
+const camera={position:[0,2,8],target:[0,0,0],fov:40};
+const input={version:1,id:'film',fps:24,shots:[{id:'one',overlapMs:0,cameraFrom:camera,cameraTo:{...camera,position:[2,2,7]},ambient:{base:[.1,.1,.2],lights:[],periodMs:8000,intensity:1,reducedMotion:false,active:true},scene:{version:1,id:'scene',durationMs:1000,layers:[{id:'mesh',kind:'organic-mesh',geometry,startMs:0,durationMs:1000},{id:'dots',kind:'organic',field,form:'ribbon',startMs:0,durationMs:1000}]}}]};
+const policy={surface:{glass:true,spatial:true,reducedMotion:false,intensity:1},particles:true,maxParticles:16,maxVertices:100,maxSculptureParts:0};
+const features=new Set(['ambient','camera','mesh','particles']);
+const compile=(p=policy,f=features)=>compileCinematicSequence(input,p,new Map(),f);
+const config={width:540,height:960,maxTriangles:200,maxParticles:16};
+test('mesh is compiled with budget and feature gate',()=>{assert.equal(compile().shots[0].plan.layers[0].buffers.positions.length/3,83);assert.throws(()=>compile({...policy,maxVertices:82}),/AESTHETIC_VERTEX_BUDGET/);assert.throws(()=>compile(policy,new Set(['ambient','camera','particles'])),/AESTHETIC_CAPABILITY_UNAVAILABLE/);});
+test('renderer projects actual triangles and particles, supports deterministic seek/reset',()=>{const r=createProjectedFilmRenderer(compile(),config),a=r.render(0),b=r.render(12);assert.equal(a.triangleCount,144);assert.equal(a.particleCount,16);assert.equal(a.clipped,0);assert.notEqual(a.svg,b.svg);assert.match(a.svg,/<polygon/);assert.match(a.svg,/<circle/);assert.deepEqual(r.render(0),a);assert.deepEqual(r.render(12),b);r.reset();assert.deepEqual(r.render(12),b);assert.throws(()=>r.render(24),/PROJECTED_FRAME_ENDED/);});
+test('renderer enforces aggregate triangle/particle budget before rendering',()=>{assert.throws(()=>createProjectedFilmRenderer(compile(),{...config,maxTriangles:143}),/PROJECTED_RENDER_BUDGET/);assert.throws(()=>createProjectedFilmRenderer(compile(),{...config,maxParticles:15}),/PROJECTED_RENDER_BUDGET/);});
+test('renderer owns detached plan; caller changes do not alter frame',()=>{const p=compile(),r=createProjectedFilmRenderer(p,config),a=r.render(0);p.shots[0].plan.layers[0].buffers.positions.fill(0);assert.deepEqual(r.render(0),a);});

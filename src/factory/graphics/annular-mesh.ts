@@ -29,5 +29,5 @@ export function morphAnnular(from:AnnularSegment[],to:AnnularSegment[],progress:
  if(!Number.isFinite(progress)||from.length!==to.length||from.some((r,i)=>r.id!==to[i].id))throw Error('INCOMPATIBLE_ANNULAR_MORPH');
  const t=Math.max(0,Math.min(1,progress)),e=t*t*(3-2*t);
  const geometry=annularLayout(to.map((r,i)=>({id:r.id,label:r.label,value:from[i].fraction+(r.fraction-from[i].fraction)*e})));
- return geometry.map((g,i)=>({...g,value:to[i].value,fraction:to[i].fraction}));
+ return geometry.map((g,i)=>({...g,value:to[i].value}));
 }

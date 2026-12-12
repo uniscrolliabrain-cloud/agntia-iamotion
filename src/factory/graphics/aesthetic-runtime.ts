@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {surfaceTarget,SurfacePolicySchema} from '../materials/surface.js';
 import {AnnularSpec,buildAnnularMesh} from './annular-mesh.js';
+import {OrganicMeshSchema,buildOrganicMesh} from './organic-mesh.js';
 import {OrganicFieldSpec,OrganicField,constellationTargets,ribbonTargets} from './particles/organic-field.js';
 import {EditorialMotionSpec,compileEditorialMotion,sampleEditorial} from './editorial-motion.js';
 import {SculptureRecipeSchema,compileSculpture} from '../renderers/blender/sculpture.js';
@@ -10,6 +11,7 @@ const common={id,startMs:z.number().int().min(0).max(60000),durationMs:z.number(
 const Layer=z.discriminatedUnion('kind',[
  z.strictObject({...common,kind:z.literal('surface'),stage:z.number().int().min(0).max(3)}),
  z.strictObject({...common,kind:z.literal('annular'),geometry:AnnularSpec}),
+ z.strictObject({...common,kind:z.literal('organic-mesh'),geometry:OrganicMeshSchema}),
  z.strictObject({...common,kind:z.literal('organic'),field:OrganicFieldSpec,form:z.enum(['constellation','ribbon'])}),
  z.strictObject({...common,kind:z.literal('editorial'),textId:id,motion:EditorialMotionSpec}),
  z.strictObject({...common,kind:z.literal('sculpture'),recipe:SculptureRecipeSchema})
@@ -20,6 +22,7 @@ type Kind=z.infer<typeof Layer>['kind'];
 const cards:readonly {kind:Kind;title:string;terms:string;requires:string}[]=[
  {kind:'surface',title:'Óptica selectiva',terms:'cristal glass glassmorphism glassmorfismo material superficie foco profundidad',requires:'surface'},
  {kind:'annular',title:'Escultura anular deformable',terms:'queso anillo donut distribución volumen cerámica segmentos ring',requires:'mesh'},
+ {kind:'organic-mesh',title:'Malla orgánica',terms:'malla tubo curva orgánica ribbon mesh geometría',requires:'mesh'},
  {kind:'organic',title:'Materia procedural',terms:'partículas particles constelación cinta flujo vórtice ensamblaje',requires:'particles'},
  {kind:'editorial',title:'Coreografía editorial',terms:'Fraunces Manrope tipografía texto titular máscara reveal cinematográfico',requires:'editorial'},
  {kind:'sculpture',title:'Fabricación escultórica',terms:'Blender icono cerámica esmalte oro volumen escultura PBR',requires:'blender'}
@@ -39,6 +42,7 @@ export function compileAestheticScene(input:unknown,policyInput:unknown,lockedTe
  switch(layer.kind){
  case 'surface':return {...layer,pose:surfaceTarget(layer.stage,policy.surface)};
  case 'annular':{vertices+=(layer.geometry.segments+1)*28+58;if(vertices>policy.maxVertices)throw Error('AESTHETIC_VERTEX_BUDGET');return {...layer,buffers:buildAnnularMesh(layer.geometry)};}
+ case 'organic-mesh':{vertices+=(layer.geometry.segments+1)*(layer.geometry.sides+1)+2;if(vertices>policy.maxVertices)throw Error('AESTHETIC_VERTEX_BUDGET');return {...layer,buffers:buildOrganicMesh(layer.geometry)};}
  case 'organic':{particles+=layer.field.count;if(!policy.particles||particles>policy.maxParticles)throw Error('AESTHETIC_PARTICLE_BUDGET');return {...layer,targets:layer.form==='ribbon'?ribbonTargets(layer.field.count):constellationTargets(layer.field.count)};}
  case 'editorial':{if(!lockedText.has(layer.textId)||layer.motion.durationMs>layer.durationMs)throw Error('AESTHETIC_TEXT_LOCK');return {...layer,plan:compileEditorialMotion(lockedText.get(layer.textId),layer.motion)};}
  case 'sculpture':{parts+=layer.recipe.parts.length;if(parts>policy.maxSculptureParts)throw Error('AESTHETIC_SCULPTURE_BUDGET');return {...layer,recipe:compileSculpture(layer.recipe)};}

@@ -1,8 +1,8 @@
 import {z} from 'zod';
 const scalar=z.number().finite().min(-10).max(10),positive=z.number().finite().min(.02).max(10);
 const vec=z.tuple([scalar,scalar,scalar]);type V=[number,number,number];
-const Spec=z.strictObject({points:z.array(vec).min(4).max(32),segments:z.number().int().min(8).max(256),sides:z.number().int().min(8).max(64),width:positive,depth:positive,twist:scalar,wave:z.number().finite().min(0).max(.5),phase:scalar});
-export type OrganicMeshSpec=z.infer<typeof Spec>;
+export const OrganicMeshSchema=z.strictObject({points:z.array(vec).min(4).max(32),segments:z.number().int().min(8).max(256),sides:z.number().int().min(8).max(64),width:positive,depth:positive,twist:scalar,wave:z.number().finite().min(0).max(.5),phase:scalar});
+export type OrganicMeshSpec=z.infer<typeof OrganicMeshSchema>;
 const add=(a:V,b:V):V=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const sub=(a:V,b:V):V=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const mul=(a:V,s:number):V=>[a[0]*s,a[1]*s,a[2]*s];
@@ -15,7 +15,7 @@ function curve(points:V[],t:number):V{
  return [0,1,2].map(k=>.5*((2*b[k])+(-a[k]+c[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(-a[k]+3*b[k]-3*c[k]+d[k])*u*u*u)) as V;
 }
 export function buildOrganicMesh(input:unknown){
- const s=Spec.parse(input),stride=s.sides+1,n=(s.segments+1)*stride,positions=new Float32Array((n+2)*3),normals=new Float32Array(positions.length),uv=new Float32Array((n+2)*2),indices:number[]=[];
+ const s=OrganicMeshSchema.parse(input),stride=s.sides+1,n=(s.segments+1)*stride,positions=new Float32Array((n+2)*3),normals=new Float32Array(positions.length),uv=new Float32Array((n+2)*2),indices:number[]=[];
  let previous:V|undefined;
  for(let i=0;i<=s.segments;i++){
  const t=i/s.segments,c=curve(s.points,t),tangent=norm(sub(curve(s.points,t+.0001),curve(s.points,t-.0001)));
@@ -36,7 +36,7 @@ export function buildOrganicMesh(input:unknown){
  return {positions,normals,uv,indices:new Uint32Array(indices)};
 }
 export function morphOrganicMesh(from:unknown,to:unknown,progress:number){
- const a=Spec.parse(from),b=Spec.parse(to);if(!Number.isFinite(progress)||a.points.length!==b.points.length||a.segments!==b.segments||a.sides!==b.sides)throw Error('ORGANIC_TOPOLOGY_MISMATCH');
+ const a=OrganicMeshSchema.parse(from),b=OrganicMeshSchema.parse(to);if(!Number.isFinite(progress)||a.points.length!==b.points.length||a.segments!==b.segments||a.sides!==b.sides)throw Error('ORGANIC_TOPOLOGY_MISMATCH');
  const t=Math.max(0,Math.min(1,progress)),e=t*t*(3-2*t),m=(x:number,y:number)=>x+(y-x)*e;
  return buildOrganicMesh({...b,points:a.points.map((p,i)=>p.map((v,j)=>m(v,b.points[i][j]))),width:m(a.width,b.width),depth:m(a.depth,b.depth),twist:m(a.twist,b.twist),wave:m(a.wave,b.wave),phase:m(a.phase,b.phase)});
 }
