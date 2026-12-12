@@ -6,19 +6,30 @@ export const TemplateArtifactSchema=z.strictObject({schemaVersion:z.literal(1),i
 type Artifact=z.infer<typeof TemplateArtifactSchema>;
 export function createTemplateRegistry(inputs:readonly unknown[]){
  if(inputs.length>256)throw Error('REGISTRY_CAPACITY');
- const registry=new Map<string,{artifact:Artifact;timelines:ReturnType<typeof planCascade>[]}>();
+ const registry=new Map<string,Artifact>();
+ // Bounded LRU across exact template versions and cardinalities. Compile only on binding,
+ // never on a frame; admission is O(slot count), and cached arrays are never exposed.
+ const timelines=new Map<string,ReturnType<typeof planCascade>>();
+ const cacheLimit=256;
  for(const input of inputs){
  const a=TemplateArtifactSchema.parse(input),key=a.id+'@'+a.version;
  if(registry.has(key)||new Set(a.roles).size!==a.roles.length)throw Error('DUPLICATE_TEMPLATE');
  const channels=new Set<string>();
  for(const t of a.tracks??[]){const k=t.role+':'+t.property;if(!a.roles.includes(t.role)||channels.has(k)||t.offsetMs+t.durationMs>a.durationMs)throw Error('INVALID_TEMPLATE_TRACK');channels.add(k);}
- registry.set(key,{artifact:a,timelines:Array.from({length:a.maxSlots+1},(_,n)=>planCascade(n,a.durationMs,a.staggerMs,a.budgetMs))});
+ registry.set(key,a);
  }
  return {bind(id:string,version:number,slots:readonly {id:string;role:string}[],reduced=false){
- const entry=registry.get(id+'@'+version),a=entry?.artifact;
+ const key=id+'@'+version,a=registry.get(key);
  const fallback=()=>({kind:'static' as const,slots:slots.map(s=>s.id)});
  if(!a||reduced||slots.length>a.maxSlots||new Set(slots.map(s=>s.id)).size!==slots.length||slots.some(s=>!a.roles.includes(s.role)||!Id.safeParse(s.id).success))return fallback();
- const p=structuredClone(entry!.timelines[slots.length]);
+ const cacheKey=key+':'+slots.length;
+ let cached=timelines.get(cacheKey);
+ if(cached){timelines.delete(cacheKey);}else{
+  cached=planCascade(slots.length,a.durationMs,a.staggerMs,a.budgetMs);
+  if(timelines.size>=cacheLimit){const oldest=timelines.keys().next().value;if(oldest!==undefined)timelines.delete(oldest);}
+ }
+ timelines.set(cacheKey,cached);
+ const p=structuredClone(cached);
  return {kind:'compiled' as const,templateId:a.id,version:a.version,slots:slots.map(s=>s.id),timeline:p,tracks:structuredClone(a.tracks??[])};
  }};
 }
