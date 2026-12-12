@@ -16,18 +16,17 @@
     <h1>Estudio de motion</h1>
   </header>
   <nav class="index" aria-label="Demos">
-    <a href="#graph">Infografía</a><a href="#type">Texto</a><a href="#button">Botón</a><a href="#presentation">Presentación</a>
+    <a href="#motion-authoring">Studio</a><a href="#graph">Infografía</a><a href="#type">Texto</a><a href="#button">Botón</a><a href="#presentation">Presentación</a>
   </nav>
   <main>
     <section id="motion-authoring" aria-labelledby="author-title">
-      <h2 id="author-title">Motion Studio · Autoría</h2>
-      <p>Composición sintética · edición local, sin publicación</p>
-      <div class="author-preview"><strong data-author-preview="header">Actividad empresarial</strong><div data-author-preview="kpi">148 operaciones</div><div data-author-preview="detail">32 activas</div></div>
-      <div id="author-tracks"></div>
-      <label>Posición temporal <input id="author-seek" type="range" min="0" max="2400" step="10" value="0"></label>
-      <div class="controls"><label>Capa <select id="author-layer"></select></label><label>Inicio (ms) <input id="author-start" type="number" min="0" max="2400"></label><label>Duración (ms) <input id="author-duration" type="number" min="120" max="2400"></label></div>
-      <div class="controls"><button id="author-apply" type="button">Aplicar</button><button id="author-undo" type="button">Deshacer</button><button id="author-redo" type="button">Rehacer</button><button id="author-export" type="button">Exportar documento</button></div>
-      <p id="author-status" role="status"></p>
+      <div class="author-head"><div><p class="author-kicker">AGNTIA / CREATIVE ENGINE</p><h2 id="author-title">IAMotion Studio</h2></div><div class="controls"><button id="author-open">Abrir proyecto</button><input id="author-project-file" type="file" accept=".json,application/json" hidden><button id="author-export">Guardar proyecto</button></div></div>
+      <div class="author-workbench">
+        <aside class="author-library"><h3>Biblioteca</h3><label class="author-file">Importar multimedia<input id="author-files" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/webm"></label><button id="author-cancel-import" disabled>Cancelar importación</button><div id="author-assets"></div><p class="author-note">Archivos locales; no se suben a ningún servicio.</p><h3>Dirección artística</h3><label for="author-prompt">Prompt / brief</label><textarea id="author-prompt" maxlength="4000" rows="5" placeholder="Describe la escena, el ritmo, el estilo…"></textarea><button id="author-brief">Guardar brief para agente</button><p class="author-note">LLM no conectado. Exporta el brief con las referencias SHA-256 para tu agente.</p></aside>
+        <div class="author-center"><div class="author-viewbar"><span>COMPOSICIÓN</span><select id="author-format" aria-label="Formato"><option value="vertical">9:16 · Reel</option><option value="wide">16:9 · Presentación</option></select></div><div id="author-viewport"><img id="author-image" alt="Previsualización del motor IAMotion"><div id="author-overlays"></div></div><div class="controls author-transport"><button id="author-play">Reproducir</button><button id="author-step">+1 frame</button><output id="author-clock">0 ms</output><button id="author-frame-export">SVG del motor</button></div><label class="author-seek">Tiempo <input id="author-seek" type="range" min="0" max="3999" step="1" value="0"></label></div>
+        <aside class="author-inspector"><h3>Inspector</h3><label>Capa / clip<select id="author-layer"></select></label><label>Inicio (ms)<input id="author-start" type="number" min="0"></label><label>Duración (ms)<input id="author-duration" type="number" min="1"></label><button id="author-apply">Aplicar</button><button id="author-remove">Quitar capa / clip</button><label>Titular<input id="author-title-text" maxlength="100" value="Materia en movimiento"></label><button id="author-title-apply">Aplicar titular</button><div class="controls"><button id="author-undo">Deshacer</button><button id="author-redo">Rehacer</button></div><p class="author-note">Exportación de vídeo general pendiente. SVG del motor no incluye adjuntos.</p></aside>
+      </div>
+      <div class="author-timeline"><h3>Timeline multipista <span id="author-revision"></span></h3><div id="author-tracks"></div></div><p id="author-status" role="status" aria-live="polite"></p>
     </section>
     <section id="perceptual-mixer">
 <h2>Mezclador perceptivo · algoritmo espacial</h2>

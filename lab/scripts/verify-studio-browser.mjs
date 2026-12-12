@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {createServer} from 'vite';
+import {mkdir} from 'node:fs/promises';
+const [out,media]=process.argv.slice(2);if(!out||!media)throw Error('STUDIO_ARGS');
+await mkdir(out,{recursive:true});
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_ENTRY).href);
+const server=await createServer({root:'apps/ui-lab',configFile:'apps/ui-lab/vite.config.mjs',server:{host:'127.0.0.1',port:4180,strictPort:true,fs:{allow:[process.cwd()]}},logLevel:'error'});
+let browser;
+try{
+ await server.listen();browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4180/studio.html');await page.waitForFunction(()=>document.querySelector('#motion-authoring').dataset.revision==='0');
+ await page.waitForFunction(()=>document.querySelector('#author-image').naturalWidth===540);
+ await page.locator('#author-step').click();assert.equal(await page.locator('#motion-authoring').getAttribute('data-frame'),'1');
+ await page.locator('#author-start').fill('100');await page.locator('#author-duration').fill('3000');await page.locator('#author-apply').click();assert.equal(await page.locator('#motion-authoring').getAttribute('data-revision'),'1');
+ await page.locator('#author-undo').click();assert.equal(await page.locator('#author-start').inputValue(),'0');
+ await page.locator('#author-redo').click();assert.equal(await page.locator('#author-start').inputValue(),'100');
+ await page.locator('#author-title-text').fill('Prueba creativa');await page.locator('#author-title-apply').click();await page.locator('#author-undo').click();assert.equal(await page.locator('#author-title-text').inputValue(),'Materia en movimiento');
+ await page.locator('#author-redo').click();assert.equal(await page.locator('#author-title-text').inputValue(),'Prueba creativa');
+ await page.locator('#author-files').setInputFiles([media+'/image.png',media+'/clip.mp4',media+'/voice-placeholder.wav']);
+ await page.waitForFunction(()=>document.querySelector('#motion-authoring').dataset.assets==='3',{},{timeout:20000});
+ await page.locator('#author-seek').fill('0');await page.locator('#author-assets button').first().click();await page.waitForSelector('#author-overlays img');
+ await page.locator('#author-assets button').nth(1).click();await page.waitForSelector('#author-overlays video');
+ await page.locator('#author-assets button').nth(2).click();await page.waitForSelector('#author-overlays audio',{state:'attached'});
+ await page.locator('#author-prompt').fill('Crea un reel de prueba');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#author-export').click()]);await download.saveAs(out+'/iamotion-project.json');
+ const [brief]=await Promise.all([page.waitForEvent('download'),page.locator('#author-brief').click()]);await brief.saveAs(out+'/iamotion-brief.json');
+ const [svg]=await Promise.all([page.waitForEvent('download'),page.locator('#author-frame-export').click()]);await svg.saveAs(out+'/iamotion-frame.svg');
+ await page.locator('#author-play').click();await page.waitForTimeout(300);await page.locator('#author-play').click();assert.ok(Number(await page.locator('#motion-authoring').getAttribute('data-frame'))>0);
+ await page.locator('#author-project-file').setInputFiles(out+'/iamotion-project.json');await page.waitForFunction(()=>document.querySelector('#author-status').textContent.includes('Proyecto abierto'));
+ assert.equal(await page.locator('#author-prompt').inputValue(),'Crea un reel de prueba');
+ await page.locator('#author-seek').fill('1000');await page.locator('#motion-authoring').screenshot({path:out+'/studio-desktop.png'});
+ await page.setViewportSize({width:390,height:844});await page.locator('#motion-authoring').screenshot({path:out+'/studio-mobile.png'});
+ assert.deepEqual(errors,[]);console.log('AV04_STUDIO_BROWSER_VERIFIED');
+}finally{await browser?.close();await server.close();}
