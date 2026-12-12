@@ -17,3 +17,4 @@ export {createConversationTextStream,type TextProjection} from './streaming-text
 export {compileReadableEditorialBatch,sampleReadableEditorialBatch} from './readable-editorial.js';
 export {projectEditorialAppend,type EditorialAdmission} from './editorial-append.js';
 export {loadPublishedTemplate,type PublishedTemplateArtifact} from './published-template.js';
+export {createSpatialGesture,createSurfaceContinuity,type SpatialGestureFrame} from './spatial-gesture.js';
