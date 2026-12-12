@@ -15,3 +15,4 @@ export {createTemplateRegistry} from './template-registry.js';
 export {createContinuityClock} from './continuity-clock.js';
 export {createConversationTextStream,type TextProjection} from './streaming-text.js';
 export {compileReadableEditorialBatch,sampleReadableEditorialBatch} from './readable-editorial.js';
+export {projectEditorialAppend,type EditorialAdmission} from './editorial-append.js';
