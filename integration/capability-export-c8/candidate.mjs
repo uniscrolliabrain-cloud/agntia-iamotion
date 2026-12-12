@@ -100,8 +100,9 @@ function plan(input) {
   return result;
 }
 function spatial(input) {
+  // Preserve the established transport error for invalid focus length before stricter source parsing.
+  if (input && typeof input === 'object' && typeof input.focusId === 'string' && (!input.focusId.length || input.focusId.length > 96)) fail('C8_INPUT_INVALID');
   const spec = SpatialChoreographySchema.parse(input);
-  if (spec.focusId !== undefined && (!spec.focusId.length || spec.focusId.length > 96)) fail('C8_INPUT_INVALID');
   const result = SpatialChoreographySchema.parse(compileSpatialChoreography(spec));
   if (JSON.stringify(result) !== JSON.stringify(spec)) fail('C8_OUTPUT_INVALID');
   return result;
