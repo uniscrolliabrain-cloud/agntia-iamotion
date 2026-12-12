@@ -13,3 +13,5 @@ export {planInterblockContinuity} from './interblock.js';
 export {instantiateConversationPlan,type ConversationPlan} from './plan.js';
 export {createTemplateRegistry} from './template-registry.js';
 export {createContinuityClock} from './continuity-clock.js';
+export {createConversationTextStream,type TextProjection} from './streaming-text.js';
+export {compileReadableEditorialBatch,sampleReadableEditorialBatch} from './readable-editorial.js';
