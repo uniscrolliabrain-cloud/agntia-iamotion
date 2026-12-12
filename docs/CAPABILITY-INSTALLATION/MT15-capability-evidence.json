@@ -1,0 +1,2133 @@
+{
+  "schemaVersion": 1,
+  "sourceCatalog": "MT04-master-capability-catalog.md",
+  "sourceDecisions": "MT05-capability-contracts.md",
+  "reviewedCommit": "5173d72b49c1043ce96f26df86939d8016d184ec",
+  "installedConsumerVerifiedCommit": "c704af6a56b1e23e4cfab0c0828c1761daa9bcd8",
+  "package": "@agntia/motion",
+  "version": "0.0.1-alpha.1",
+  "authority": "none",
+  "productionGo": false,
+  "notes": "Editorial evidence only. Baseline labels preserved; related fixtures are not one-to-one exhaustive tests. No host authority or activation; no inferred certification. Three C8 IDs have installed synthetic consumer evidence.",
+  "counts": {
+    "catalog": 100,
+    "candidates": 32,
+    "c8Adapted": 3,
+    "c8NotAdapted": 29,
+    "otherClasses": 68,
+    "registered": 0,
+    "activated": 0,
+    "productionCertified": 0
+  },
+  "rows": [
+    {
+      "id": "IAM-001",
+      "label": "Preparar texto gráfico",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/text.ts#prepareGraphicsText",
+      "dependencies": [],
+      "primaryGate": "T",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT07",
+        "test/conversation-streaming-text.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-002",
+      "label": "Compilar movimiento editorial",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/editorial-motion.ts#compileEditorialMotion",
+      "dependencies": [
+        "IAM-001"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT07",
+        "test/conversation-streaming-text.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-003",
+      "label": "Muestrear movimiento tipográfico",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/editorial-motion.ts#sampleEditorial",
+      "dependencies": [
+        "IAM-002"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT07",
+        "test/conversation-streaming-text.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-004",
+      "label": "Planificar comportamiento tipográfico",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/text-behavior.ts#planGraphicsTextBehavior",
+      "dependencies": [
+        "IAM-001"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-005",
+      "label": "Resolver fuente autorizada",
+      "classification": "H",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/fonts.ts#resolveGraphicsFont",
+      "dependencies": [
+        "IAM-001"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-006",
+      "label": "Segmentar y conservar grafemas en streaming",
+      "classification": "P",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "UX/07-streaming/03-parser-incremental.md; F/graphics/editorial-motion.ts",
+      "dependencies": [
+        "IAM-001"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT07",
+        "test/conversation-streaming-text.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Local grapheme stream; transport/Presenter pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-007",
+      "label": "Buffer de llegada semántica",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "UX/07-streaming/04-buffer-scheduler.md; A02",
+      "dependencies": [
+        "IAM-006"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-008",
+      "label": "Render incremental de slots estables",
+      "classification": "I",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "UX/07-streaming/05-renderer-incremental.md; A04",
+      "dependencies": [
+        "IAM-007"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-009",
+      "label": "Planificar cascadas acotadas",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/temporal-core.ts#planCascade",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-010",
+      "label": "Fallback texto legible sin ornamento",
+      "classification": "L",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "UX/16-accesibilidad/01-politica-universal.md; O3.6",
+      "dependencies": [
+        "IAM-001",
+        "IAM-008"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT07/13",
+        "test/conversation-streaming-text.test.mjs",
+        "lab/scripts/verify-conversation-browser.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Fixture-readable semantic text; full accessibility pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-011",
+      "label": "Validar proyecto de composición",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/composition.ts#validateCompositionProject",
+      "dependencies": [],
+      "primaryGate": "T",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-012",
+      "label": "Resolver layout gráfico",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/layout.ts#resolveGraphicsLayout",
+      "dependencies": [
+        "IAM-011"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-013",
+      "label": "Instanciar template conversacional base",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/template-engine.ts#instantiateConversationTemplate",
+      "dependencies": [
+        "IAM-009"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "KEEP_LOCAL_NO_SEPARATE_EXECUTOR",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT06/08/13",
+        "integration/capability-export-c8/consumer.mjs",
+        "test/conversation-editorial-append.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-014",
+      "label": "Instanciar familia extendida",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/extended-templates.ts#instantiateExtendedTemplate",
+      "dependencies": [
+        "IAM-013"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "KEEP_LOCAL_NO_SEPARATE_EXECUTOR",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT06/08/13",
+        "integration/capability-export-c8/consumer.mjs",
+        "test/conversation-editorial-append.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-015",
+      "label": "Compilar plan conversacional",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/plan.ts#instantiateConversationPlan",
+      "dependencies": [
+        "IAM-013"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "C8_ADAPTER_IMPLEMENTED",
+      "c8Id": "iamotion.conversation.plan.compile",
+      "c8ConsumerEvidence": "PASS_SYNTHETIC_INSTALLED_C704AF6A",
+      "campaignEvidence": [
+        "MT06/13/14",
+        "integration/capability-export-c8/consumer.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-016",
+      "label": "Compromiso editorial progresivo",
+      "classification": "I",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/E04/01-incremental-rendering.md; G04",
+      "dependencies": [
+        "IAM-008",
+        "IAM-015"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT08",
+        "test/conversation-editorial-append.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Append-only projection; Presenter semantics pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-017",
+      "label": "Gramática editorial semántica",
+      "classification": "R",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/E02/02-editorial-grammar.md; G05",
+      "dependencies": [
+        "IAM-011"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-018",
+      "label": "Selección representacional acotada",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/E05/03-bounded-search.md; P04; Presenter",
+      "dependencies": [
+        "IAM-017"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-019",
+      "label": "Transformación preservando contenido",
+      "classification": "C",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/E06/01-transformation-algebra.md; G08",
+      "dependencies": [
+        "IAM-011",
+        "IAM-015"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "DESIGN_OR_DIAGNOSTIC_ONLY",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-020",
+      "label": "Enriquecimiento post-respuesta revisionado",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P01/02-patch-contract.md; P01",
+      "dependencies": [
+        "IAM-016",
+        "IAM-019"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-021",
+      "label": "Compilar secuencia cinematográfica",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/cinematic-sequence.ts#compileCinematicSequence",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-022",
+      "label": "Muestrear fotograma cinematográfico",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/cinematic-sequence.ts#sampleCinematicFrame",
+      "dependencies": [
+        "IAM-021"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-023",
+      "label": "Compilar partitura conversacional",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/score-compiler.ts#compileConversationScore",
+      "dependencies": [
+        "IAM-009"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "C8_ADAPTER_IMPLEMENTED",
+      "c8Id": "iamotion.conversation.score.compile",
+      "c8ConsumerEvidence": "PASS_SYNTHETIC_INSTALLED_C704AF6A",
+      "campaignEvidence": [
+        "MT06/13/14",
+        "integration/capability-export-c8/consumer.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-024",
+      "label": "Vincular pistas de comportamiento",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/behavior-tracks.ts#bindCompositionBehaviors",
+      "dependencies": [
+        "IAM-011"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-025",
+      "label": "Muestrear fotograma compuesto",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/behavior-tracks.ts#sampleCompositionFrame",
+      "dependencies": [
+        "IAM-024"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-026",
+      "label": "Expansión de comportamiento",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/behaviors/grammar.ts#expandBehavior",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-027",
+      "label": "Composición de comportamientos",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/behaviors/grammar.ts#composeBehaviors",
+      "dependencies": [
+        "IAM-026"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-028",
+      "label": "Planificar cues audiovisuales",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/cues.ts#planGraphicsCues",
+      "dependencies": [
+        "IAM-021"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-029",
+      "label": "Muestrear timeline de comportamiento",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/behaviors/sampler.ts#sampleBehaviorTimeline",
+      "dependencies": [
+        "IAM-027"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-030",
+      "label": "Renderizar secuencia por sink autorizado",
+      "classification": "H",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/cinematic-sequence.ts#renderCinematicFrames",
+      "dependencies": [
+        "IAM-021",
+        "IAM-022"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-031",
+      "label": "Campo perceptivo de viewport",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/perceptual-core.ts#samplePerceptualField",
+      "dependencies": [],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09/13",
+        "test/conversation-handoff-arbitration.test.mjs",
+        "lab/scripts/verify-conversation-browser.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-032",
+      "label": "Orquestación de escenas y generaciones",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/orchestrator.ts#createConversationOrchestrator",
+      "dependencies": [
+        "IAM-023",
+        "IAM-031"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-033",
+      "label": "Renderizado dual Arrival/Discovery",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/dual-rendering.ts#createDualRendering",
+      "dependencies": [
+        "IAM-031",
+        "IAM-032"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09",
+        "test/conversation-handoff-arbitration.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-034",
+      "label": "Sesión cinematográfica conversacional",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/session.ts#createConversationCinematicSession",
+      "dependencies": [
+        "IAM-033"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09",
+        "test/conversation-handoff-arbitration.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-035",
+      "label": "Adaptador navegador y observers",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/browser-adapter.ts#createConversationBrowserAdapter",
+      "dependencies": [
+        "IAM-034"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09/13",
+        "test/conversation-browser-handoff.test.mjs",
+        "lab/scripts/verify-conversation-browser.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-036",
+      "label": "Continuidad interbloque",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/interblock.ts#planInterblockContinuity",
+      "dependencies": [
+        "IAM-009",
+        "IAM-023"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-037",
+      "label": "Reloj de continuidad local",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/continuity-clock.ts#createContinuityClock",
+      "dependencies": [
+        "IAM-036"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-038",
+      "label": "Arbitraje de canales y handoff gradual",
+      "classification": "L",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "Q/orchestrator.ts; Q/dual-rendering.ts; O3.6",
+      "dependencies": [
+        "IAM-032",
+        "IAM-033"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09",
+        "test/conversation-handoff-arbitration.test.mjs",
+        "test/conversation-browser-handoff.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Gradual handoff and explicit channel arbitration; fixture tested",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-039",
+      "label": "Cache y scheduling disperso acotado",
+      "classification": "I",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "Q/orchestrator.ts; Q/template-registry.ts; O2.6",
+      "dependencies": [
+        "IAM-032",
+        "IAM-035"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT10/13",
+        "test/conversation-published-template.test.mjs",
+        "lab/scripts/profile-conversation.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Bounded LRU, synthetic profiling; E2E budgets pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-040",
+      "label": "Conservación de foco y reduced motion",
+      "classification": "L",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "Q/browser-adapter.ts; UX/16-accesibilidad/01-politica-universal.md",
+      "dependencies": [
+        "IAM-035",
+        "IAM-038"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09/13",
+        "test/conversation-browser-handoff.test.mjs",
+        "lab/scripts/verify-conversation-browser.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Chromium fixture focus and reduced motion; wider coverage pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-041",
+      "label": "Compilar coreografía espacial",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/spatial-choreography.ts#compileSpatialChoreography",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "C8_ADAPTER_IMPLEMENTED",
+      "c8Id": "iamotion.spatial.plan.validate",
+      "c8ConsumerEvidence": "PASS_SYNTHETIC_INSTALLED_C704AF6A",
+      "campaignEvidence": [
+        "MT06/11/13/14",
+        "integration/capability-export-c8/consumer.mjs",
+        "tests/spatial-choreography.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-042",
+      "label": "Muestrear transición espacial",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/spatial-choreography.ts#sampleSpatialChoreography",
+      "dependencies": [
+        "IAM-041"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT11",
+        "tests/spatial-choreography.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-043",
+      "label": "Layout de tiles espaciales",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/spatial-layout.ts#layoutSpatialTiles",
+      "dependencies": [
+        "IAM-012"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-044",
+      "label": "Transición de tiles",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/spatial-layout.ts#SpatialTransition",
+      "dependencies": [
+        "IAM-043"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-045",
+      "label": "Marcador de cámara espacial",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/spatial/navigation.ts#spatialBookmark",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-046",
+      "label": "Interpolar cámara espacial",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/spatial/navigation.ts#interpolateSpatialCamera",
+      "dependencies": [
+        "IAM-045"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT11",
+        "tests/spatial-navigation.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-047",
+      "label": "Nivel semántico por distancia",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/spatial/navigation.ts#spatialSemanticLevel",
+      "dependencies": [
+        "IAM-045"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-048",
+      "label": "Arbitraje de gestos y axis lock",
+      "classification": "I",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P05/09-gesture-first-spatial-navigation.md; E/P06/02-technical-contracts.md",
+      "dependencies": [
+        "IAM-040",
+        "IAM-044"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT11",
+        "test/conversation-spatial-gesture.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Local gesture recognizer; DOM and devices pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-049",
+      "label": "Recetas de navegación contextual",
+      "classification": "R",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P02/01-navigation.md; E/P03/03-carousel-and-ribbon.md",
+      "dependencies": [
+        "IAM-048"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-050",
+      "label": "Superficies inline/expanded/workspace",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P05/08-workspace-continuity.md; E/P06/05-workspace-component-reuse-mandate.md",
+      "dependencies": [
+        "IAM-048",
+        "IAM-049"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT11",
+        "test/conversation-spatial-gesture.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Bookmark primitive only; real workspace route and data pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-051",
+      "label": "Validar formas",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/shapes.ts#validateShape",
+      "dependencies": [],
+      "primaryGate": "T",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-052",
+      "label": "Negociar morph de formas",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/shapes.ts#negotiateShapeMorph",
+      "dependencies": [
+        "IAM-051"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-053",
+      "label": "Serializar forma SVG",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/shapes.ts#serializeShapeSvg",
+      "dependencies": [
+        "IAM-051"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-054",
+      "label": "Preparar barras con dataset autorizado",
+      "classification": "H",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/data.ts#prepareBarChart",
+      "dependencies": [
+        "IAM-011"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-055",
+      "label": "Preparar escultura analítica autorizada",
+      "classification": "H",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/analytics-sculpture.ts#prepareRevenueSculpture",
+      "dependencies": [
+        "IAM-054"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-056",
+      "label": "Generar malla orgánica",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/organic-mesh.ts#buildOrganicMesh",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-057",
+      "label": "Generar malla anular",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/annular-mesh.ts#buildAnnularMesh",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-058",
+      "label": "Simular campo de partículas",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/particles/simulate.ts#ParticleField",
+      "dependencies": [],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-059",
+      "label": "Layout y dibujo de partículas",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/particles/layout.ts#layoutParticles; F/graphics/particles/render.ts#drawParticleField",
+      "dependencies": [
+        "IAM-058"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-060",
+      "label": "Compilar receta de partículas",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/recipes.ts#compileParticleRecipe",
+      "dependencies": [
+        "IAM-058"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-061",
+      "label": "Compilar escena estética",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/aesthetic-runtime.ts#compileAestheticScene",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-062",
+      "label": "Muestrear escena estética",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/aesthetic-runtime.ts#sampleAestheticScene",
+      "dependencies": [
+        "IAM-061"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-063",
+      "label": "Resolver capas ópticas",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/materials/optical-layer.ts#resolveOpticalLayers",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "FUTURE_PURE_ADAPTER",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT12",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-064",
+      "label": "Traducir pose óptica a CSS",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/materials/optical-layer.ts#opticalCss",
+      "dependencies": [
+        "IAM-063"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT12",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-065",
+      "label": "Material de superficie y transición",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/materials/surface.ts#surfaceTarget/sampleSurface/surfaceCss",
+      "dependencies": [],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT06",
+        "tests/material-surface.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-066",
+      "label": "Gradiente vivo",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/spatial-choreography.ts#sampleLivingGradient",
+      "dependencies": [],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-067",
+      "label": "Campo ambiental y blending",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/materials/ambient-field.ts#sampleAmbientField/blendAmbientFrames/ambientCss",
+      "dependencies": [],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT12",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-068",
+      "label": "Presets estéticos conversacionales",
+      "classification": "R",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/effects.ts#effectPresets",
+      "dependencies": [
+        "IAM-023"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT12",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-069",
+      "label": "Compilar y muestrear efecto ornamental",
+      "classification": "P",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/effects.ts#compileConversationEffect/sampleConversationEffect",
+      "dependencies": [
+        "IAM-068"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT09/12",
+        "test/conversation-handoff-arbitration.test.mjs",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-070",
+      "label": "Negociar compatibilidad de renderer",
+      "classification": "L",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/capabilities.ts#negotiateGraphicsRenderer",
+      "dependencies": [
+        "IAM-061"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-071",
+      "label": "Crear sesión estética local",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/sdk/aesthetic-session.ts#createAestheticSession",
+      "dependencies": [
+        "IAM-021",
+        "IAM-061"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-072",
+      "label": "Crear documento Studio tipado",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/studio.ts#createStudioDocument",
+      "dependencies": [
+        "IAM-068"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "KEEP_LOCAL_NO_SEPARATE_EXECUTOR",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-073",
+      "label": "Autoría Studio y edición",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/studio.ts#createConversationStudio",
+      "dependencies": [
+        "IAM-072"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-074",
+      "label": "Preview dual de Studio",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/studio-preview.ts#mountStudioPreview",
+      "dependencies": [
+        "IAM-034",
+        "IAM-073"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-075",
+      "label": "Compilar publicación local versionada",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/studio-publication.ts#publishStudioTemplate",
+      "dependencies": [
+        "IAM-072",
+        "IAM-073"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT10",
+        "test/conversation-published-template.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Serializable versioned envelope; durable publication pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-076",
+      "label": "Registro de templates versionados",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/template-registry.ts#createTemplateRegistry",
+      "dependencies": [
+        "IAM-013",
+        "IAM-075"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT10",
+        "test/conversation-published-template.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-077",
+      "label": "Vincular artefacto precompilado",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/precompiled-plan.ts#bindPrecompiledPlan",
+      "dependencies": [
+        "IAM-076"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT10",
+        "test/conversation-published-template.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Digest-pinned local binding; host integration pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-078",
+      "label": "Store revisionado de documento",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/sdk/motion-document.ts#createMotionDocumentStore",
+      "dependencies": [],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-079",
+      "label": "Publicar artefacto durable autorizado",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P05/05-library-and-distribution.md; O3.6",
+      "dependencies": [
+        "IAM-075",
+        "IAM-078"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-080",
+      "label": "Flujo de dirección artística y revisión",
+      "classification": "S",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/E08/05-studio-experiment-workflow.md; ST06",
+      "dependencies": [
+        "IAM-074",
+        "IAM-079"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-081",
+      "label": "Catálogo visual y búsqueda",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/assets/catalog.ts#VisualCatalog",
+      "dependencies": [],
+      "primaryGate": "T",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-082",
+      "label": "Lectura de asset por manifest",
+      "classification": "H",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/sdk/visual-library.ts#readVisualAsset",
+      "dependencies": [
+        "IAM-081"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-083",
+      "label": "Compilar conocimiento RAG de assets",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/assets/rag-compiler.ts#compileRag",
+      "dependencies": [
+        "IAM-081"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-084",
+      "label": "Índice léxico scoped",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/assets/retrieval.ts#ScopedLexicalIndex",
+      "dependencies": [
+        "IAM-083"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-085",
+      "label": "Índice híbrido scoped",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/assets/hybrid-retrieval.ts#ScopedHybridIndex",
+      "dependencies": [
+        "IAM-083",
+        "IAM-084"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-086",
+      "label": "Recuperar técnicas estéticas",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "F/graphics/aesthetic-runtime.ts#retrieveAestheticTechniques",
+      "dependencies": [
+        "IAM-081"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "ADAPTATION_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT12",
+        "tests/art-direction.test.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-087",
+      "label": "Compilar manual Living Skill",
+      "classification": "C",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/sdk/living-skill.ts#compileLivingSkill",
+      "dependencies": [
+        "IAM-081"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "ADAPTATION_AND_HOST_REQUIRED",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-088",
+      "label": "Catálogo de capacidades SDK y conocimiento",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/sdk/capability-registry.ts#capabilityRegistry/buildMotionKnowledge",
+      "dependencies": [
+        "IAM-087"
+      ],
+      "primaryGate": "T",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-089",
+      "label": "Biblioteca de recetas interactivas",
+      "classification": "R",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "E/P02/07-template-contract.md; 48 recetas candidatas",
+      "dependencies": [
+        "IAM-076",
+        "IAM-081"
+      ],
+      "primaryGate": "D",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-090",
+      "label": "Flujo de propuesta visual mediante LLM",
+      "classification": "H",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "src/llm/proposal-runner.ts (barrel); src/llm/port.ts; motion.spec.propose",
+      "dependencies": [
+        "IAM-083",
+        "IAM-086"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-091",
+      "label": "Estado e inventario de integración legacy",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "src/contracts.ts#capabilityNames; src/integration/host.ts#integrationStatus",
+      "dependencies": [],
+      "primaryGate": "T",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-092",
+      "label": "Adaptación de operaciones legacy y puertos",
+      "classification": "H",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "src/integration/local-api.ts#createLocalVisualApi; src/integration/host.ts#requireAuthority",
+      "dependencies": [
+        "IAM-091"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-093",
+      "label": "Paquete declarativo e identificación de artefactos",
+      "classification": "I",
+      "baselineStatus": "PARTIAL",
+      "baselineSource": "campaign/agente-install-code-20261203:integration/agente-module/manifest.json",
+      "dependencies": [
+        "IAM-091"
+      ],
+      "primaryGate": "K",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT14",
+        "integration/capability-export-c8/verify-consumer.sh"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Private npm candidate; former declarative installer not reconciled",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-094",
+      "label": "Adaptador C8 exacto y validación IO",
+      "classification": "I",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "MT01; padre packages/domain/src/capability-package.ts",
+      "dependencies": [
+        "IAM-093"
+      ],
+      "primaryGate": "K",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT06/13/14",
+        "integration/capability-export-c8/consumer.mjs",
+        "integration/capability-export-c8/consumer-types.mts"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Three C8 executors; host activation pending",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-095",
+      "label": "Instalación/activación y rollback por A08",
+      "classification": "H",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "MT02; padre C8/A08",
+      "dependencies": [
+        "IAM-094"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-096",
+      "label": "Presupuestos y fallback de latencia Fast",
+      "classification": "L",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "UX/17-rendimiento/01-presupuestos-y-degradacion.md; C11",
+      "dependencies": [
+        "IAM-035",
+        "IAM-039"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT13",
+        "lab/scripts/profile-conversation.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Synthetic profile only; C11 not certified",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-097",
+      "label": "Fixtures y trazas de laboratorio",
+      "classification": "I",
+      "baselineStatus": "SRC",
+      "baselineSource": "Q/laboratory.ts#createConversationSpecimen/specimenScrollTrace",
+      "dependencies": [
+        "IAM-031"
+      ],
+      "primaryGate": "B",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT13",
+        "lab/scripts/verify-conversation-browser.mjs"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-098",
+      "label": "Diagnóstico de gates y evidencias",
+      "classification": "C",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "UX/20-evaluacion/09-matriz-trazabilidad.md; MT03",
+      "dependencies": [
+        "IAM-097"
+      ],
+      "primaryGate": "K",
+      "c8Decision": "DESIGN_OR_DIAGNOSTIC_ONLY",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": "This ledger is documentation, not executable diagnostic capability",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-099",
+      "label": "SOP de revisión, empaquetado y entrega",
+      "classification": "S",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "MT02; O2.6; O3.6",
+      "dependencies": [
+        "IAM-093",
+        "IAM-094",
+        "IAM-098"
+      ],
+      "primaryGate": "K",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [
+        "MT14",
+        "docs/CAPABILITY-INSTALLATION/MT14-A08-CODE-HANDOFF.md"
+      ],
+      "evidenceScope": "RELATED_CAMPAIGN_FIXTURE_OR_DOCUMENT_NOT_FULL_ITEM_CERTIFICATION",
+      "delta": "Handoff procedure documented; no production SOP registered",
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    },
+    {
+      "id": "IAM-100",
+      "label": "SOP de certificación con aislamiento real",
+      "classification": "S",
+      "baselineStatus": "DESIGN",
+      "baselineSource": "MT01 C1/C5/C8; Freebuff handoff; G12/G13",
+      "dependencies": [
+        "IAM-095",
+        "IAM-096",
+        "IAM-099"
+      ],
+      "primaryGate": "H",
+      "c8Decision": "NOT_C8_CANDIDATE",
+      "c8Id": null,
+      "c8ConsumerEvidence": null,
+      "campaignEvidence": [],
+      "evidenceScope": "MT04_BASELINE_ONLY_NOT_REAUDITED_PER_ITEM",
+      "delta": null,
+      "productionStatus": "NOT_CERTIFIED",
+      "registered": false,
+      "activated": false
+    }
+  ]
+}
