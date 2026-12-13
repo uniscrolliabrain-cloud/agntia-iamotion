@@ -42,7 +42,7 @@ jobs:
       - run: bash lab/scripts/verify-media-film.sh "${{ runner.temp }}/iamotion-av03" "${{ runner.temp }}/iamotion-av02/av02.mp4"
       - run: pnpm build:demo
       - run: bash lab/scripts/verify-studio-browser.sh "${{ runner.temp }}/iamotion-av04" "${{ runner.temp }}/iamotion-av03"
-      - run: node lab/scripts/verify-project-export.mjs "${{ runner.temp }}/iamotion-av05" "${{ runner.temp }}/iamotion-av04"
+      - run: node lab/scripts/verify-project-export.mjs "${{ runner.temp }}/iamotion-av05" "${{ runner.temp }}/iamotion-av04" "${{ runner.temp }}/iamotion-av03"
       - uses: actions/upload-artifact@v4
         with:
           name: iamotion-av05-${{ github.sha }}
