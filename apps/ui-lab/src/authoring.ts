@@ -1,6 +1,6 @@
 import {createMotionDocumentStore} from '../../../src/sdk/motion-document.js';
 import {inspectLocalMedia,compileLocalMediaTimeline,sampleLocalMediaTimeline,type LocalMediaRecord} from '../../../src/sdk/local-media.js';
-import {compileCinematicSequence} from '../../../src/factory/graphics/cinematic-sequence.js';
+import {compileStudioScene,StudioProjectSchema} from '../../../src/sdk/studio-project.js';
 import {createProjectedFilmRenderer} from '../../../src/factory/renderers/projected-film.js';
 const root=document.querySelector<HTMLElement>('#motion-authoring');
 if(root){
@@ -22,22 +22,9 @@ if(root){
  const titlePast:string[]=[],titleFuture:string[]=[];
  let renderer:ReturnType<typeof createProjectedFilmRenderer>,mediaPlan:ReturnType<typeof compileLocalMediaTimeline>|undefined;
  let width=540,height=960,clipSerial=0;
- const policy={surface:{glass:true,spatial:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,intensity:1},particles:true,maxParticles:512,maxVertices:10000,maxSculptureParts:0};
- const features=new Set(['ambient','camera','surface','editorial','mesh','particles']);
  const error=(e:unknown)=>status.textContent=e instanceof Error?e.message:'Operación rechazada';
  const announce=(message:string)=>status.textContent=message;
- function compile(candidate:ReturnType<typeof store.snapshot>,label:string,format:string){
-  if(candidate.composition.kind!=='scene')throw Error('Studio v0 admite proyectos de escena');
-  if(candidate.composition.spec.durationMs>10000)throw Error('Studio v0: máximo 10 segundos');
-  const spec=candidate.composition.spec;
-  const text={schemaVersion:1,sourceText:label,locale:'es',direction:'auto',writingMode:'horizontal-tb',spans:[]};
-  const camera={position:[3,4,10],target:[0,0,0],fov:36};
-  const film=compileCinematicSequence({version:1,id:'studio-film',fps,shots:[{id:'one',overlapMs:0,cameraFrom:camera,cameraTo:{...camera,position:[-3,3,9]},ambient:{base:[.08,.1,.16],lights:[{id:'key',color:[.2,.35,.55],x:.5,y:.3,radius:.8,strength:.8,drift:.12,phase:0}],periodMs:8000,intensity:1,reducedMotion:false,active:true},scene:spec}]},policy,new Map([['title',text]]),features);
-  const dimensions=format==='wide'?{width:960,height:540}:{width:540,height:960};
-  const next=createProjectedFilmRenderer(film,{...dimensions,maxTriangles:12000,maxParticles:512});
-  const media=candidate.media?compileLocalMediaTimeline(candidate.media,new Set(candidate.media.assets.filter(a=>a.media.kind==='audio').map(a=>a.binaryId)),true):undefined;
-  return {next,media,...dimensions};
- }
+ function compile(candidate:ReturnType<typeof store.snapshot>,label:string,format:string){return compileStudioScene(candidate,label,format,matchMedia('(prefers-reduced-motion: reduce)').matches);}
  function rebuild(){const c=compile(store.snapshot(),title,select('format').value);renderer=c.next;mediaPlan=c.media;width=c.width;height=c.height;stage.style.aspectRatio=width+'/'+height;}
  function stop(){playing=false;cancelAnimationFrame(raf);button('play').textContent='Reproducir';for(const n of nodes.values())if(n instanceof HTMLMediaElement)n.pause();}
  function frameIndex(){const d=store.snapshot();return Math.min(Math.ceil(d.composition.spec.durationMs*fps/1000)-1,Math.floor(time*fps/1000));}
@@ -99,7 +86,7 @@ if(root){
  button('brief').onclick=()=>download('iamotion-brief.json',JSON.stringify(envelope(),null,2),'application/json');
  button('frame-export').onclick=()=>download('iamotion-frame.svg',renderer.render(frameIndex()).svg,'image/svg+xml');
  button('open').onclick=()=>input('project-file').click();
- input('project-file').onchange=async()=>{stop();try{const file=input('project-file').files?.[0];if(!file||file.size>1024*1024)throw Error('Proyecto no válido');const p=JSON.parse(await file.text());if(p.schemaVersion!==1||typeof p.title!=='string'||p.title.length<1||p.title.length>100||!['wide','vertical'].includes(p.format)||typeof p.brief!=='string'||p.brief.length>4000)throw Error('Proyecto no válido');const candidate=createMotionDocumentStore(p.document);compile(candidate.snapshot(),p.title,p.format);store=candidate;title=p.title;input('title-text').value=title;select('format').value=p.format;get<HTMLTextAreaElement>('prompt').value=p.brief;titlePast.length=0;titleFuture.length=0;time=0;rebuild();refresh();const missing=(store.snapshot().media?.assets??[]).filter(a=>!assets.has(a.binaryId)).length;announce('Proyecto abierto'+(missing?' · '+missing+' adjuntos ausentes; reimporta por hash':' · adjuntos disponibles'));}catch(e){error(e);}finally{input('project-file').value='';}};
+ input('project-file').onchange=async()=>{stop();try{const file=input('project-file').files?.[0];if(!file||file.size>1024*1024)throw Error('Proyecto no válido');const p=StudioProjectSchema.parse(JSON.parse(await file.text()));const candidate=createMotionDocumentStore(p.document);compile(candidate.snapshot(),p.title,p.format);store=candidate;title=p.title;input('title-text').value=title;select('format').value=p.format;get<HTMLTextAreaElement>('prompt').value=p.brief;titlePast.length=0;titleFuture.length=0;time=0;rebuild();refresh();const missing=(store.snapshot().media?.assets??[]).filter(a=>!assets.has(a.binaryId)).length;announce('Proyecto abierto'+(missing?' · '+missing+' adjuntos ausentes; reimporta por hash':' · adjuntos disponibles'));}catch(e){error(e);}finally{input('project-file').value='';}};
  window.addEventListener('pagehide',()=>{stop();importAbort?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);for(const a of assets.values())URL.revokeObjectURL(a.url);},{once:true});
  rebuild();refresh();library();announce('Studio local listo · sin proveedor LLM ni exportación de vídeo general');
 }

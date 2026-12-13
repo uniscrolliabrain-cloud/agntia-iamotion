@@ -43,6 +43,20 @@ jobs:
       - run: pnpm build:demo
       - run: bash lab/scripts/verify-studio-browser.sh "${{ runner.temp }}/iamotion-av04" "${{ runner.temp }}/iamotion-av03"
       - run: node lab/scripts/verify-project-export.mjs "${{ runner.temp }}/iamotion-av05" "${{ runner.temp }}/iamotion-av04" "${{ runner.temp }}/iamotion-av03"
+      - run: bash lab/scripts/verify-installed-studio.sh "${{ runner.temp }}/iamotion-av06" "${{ runner.temp }}/iamotion-av05" "${{ runner.temp }}/iamotion-av03" "${{ runner.temp }}/iamotion-c8-candidate"
+      - run: pnpm exec vite build apps/ui-lab --base ./ --outDir "${{ runner.temp }}/iamotion-studio-ui"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-studio-ui-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-studio-ui/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-av06-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-av06/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: iamotion-av05-${{ github.sha }}
