@@ -1,6 +1,6 @@
 import {createMotionDocumentStore} from '../../../src/sdk/motion-document.js';
 import {inspectLocalMedia,compileLocalMediaTimeline,sampleLocalMediaTimeline,type LocalMediaRecord} from '../../../src/sdk/local-media.js';
-import {compileStudioScene,StudioProjectSchema} from '../../../src/sdk/studio-project.js';
+import {compileStudioScene,StudioProjectSchema,StudioLookSchema,defaultStudioLook} from '../../../src/sdk/studio-project.js';
 import {createProjectedFilmRenderer} from '../../../src/factory/renderers/projected-film.js';
 const root=document.querySelector<HTMLElement>('#motion-authoring');
 if(root){
@@ -19,13 +19,14 @@ if(root){
  ]};
  const initial={schemaVersion:1,id:'studio-demo',revision:0,target:{previewId:'studio',componentId:'av04',sourceRevision:'0'.repeat(40)},composition:{kind:'scene',spec:scene}};
  let store=createMotionDocumentStore(initial),title=titleDefault,selected='ring',time=0,playing=false,raf=0,baseTime=0,origin=0,previewUrl='',importAbort:AbortController|undefined;
+ let look=defaultStudioLook();
  const titlePast:string[]=[],titleFuture:string[]=[];
  let renderer:ReturnType<typeof createProjectedFilmRenderer>,mediaPlan:ReturnType<typeof compileLocalMediaTimeline>|undefined;
  let width=540,height=960,clipSerial=0;
  let exportReady=false,exportAbort:AbortController|undefined;
  const error=(e:unknown)=>status.textContent=e instanceof Error?e.message:'Operación rechazada';
  const announce=(message:string)=>status.textContent=message;
- function compile(candidate:ReturnType<typeof store.snapshot>,label:string,format:string){return compileStudioScene(candidate,label,format,matchMedia('(prefers-reduced-motion: reduce)').matches);}
+ function compile(candidate:ReturnType<typeof store.snapshot>,label:string,format:string){return compileStudioScene(candidate,label,format,matchMedia('(prefers-reduced-motion: reduce)').matches,look);}
  function rebuild(){const c=compile(store.snapshot(),title,select('format').value);renderer=c.next;mediaPlan=c.media;width=c.width;height=c.height;stage.style.aspectRatio=width+'/'+height;}
  function stop(){playing=false;cancelAnimationFrame(raf);button('play').textContent='Reproducir';for(const n of nodes.values())if(n instanceof HTMLMediaElement)n.pause();}
  function frameIndex(){const d=store.snapshot();return Math.min(Math.ceil(d.composition.spec.durationMs*fps/1000)-1,Math.floor(time*fps/1000));}
@@ -82,7 +83,7 @@ if(root){
  button('undo').onclick=()=>history(false);button('redo').onclick=()=>history(true);
  select('format').onchange=()=>transaction(()=>{});
  function download(name:string,data:string,type:string){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
- const envelope=()=>({schemaVersion:1,document:store.snapshot(),title,format:select('format').value,brief:get<HTMLTextAreaElement>('prompt').value,attachments:[...assets.values()].map(a=>({name:a.file.name,...a.record}))});
+ const envelope=()=>({schemaVersion:1,look,document:store.snapshot(),title,format:select('format').value,brief:get<HTMLTextAreaElement>('prompt').value,attachments:[...assets.values()].map(a=>({name:a.file.name,...a.record}))});
  function exportState(){button('mp4').disabled=!exportReady||!!exportAbort;button('cancel-mp4').disabled=!exportAbort;}
  const endpoint='/__iamotion/export',headers={'X-IAMotion-Local':'1'};
  async function checkExport(){try{const r=await fetch(endpoint,{headers,cache:'no-store'});exportReady=r.ok&&(await r.json()).enabled===true;}catch{exportReady=false;}exportState();}
@@ -112,7 +113,12 @@ if(root){
  button('brief').onclick=()=>download('iamotion-brief.json',JSON.stringify(envelope(),null,2),'application/json');
  button('frame-export').onclick=()=>download('iamotion-frame.svg',renderer.render(frameIndex()).svg,'image/svg+xml');
  button('open').onclick=()=>input('project-file').click();
- input('project-file').onchange=async()=>{stop();try{const file=input('project-file').files?.[0];if(!file||file.size>1024*1024)throw Error('Proyecto no válido');const p=StudioProjectSchema.parse(JSON.parse(await file.text()));const candidate=createMotionDocumentStore(p.document);compile(candidate.snapshot(),p.title,p.format);store=candidate;title=p.title;input('title-text').value=title;select('format').value=p.format;get<HTMLTextAreaElement>('prompt').value=p.brief;titlePast.length=0;titleFuture.length=0;time=0;rebuild();refresh();const missing=(store.snapshot().media?.assets??[]).filter(a=>!assets.has(a.binaryId)).length;announce('Proyecto abierto'+(missing?' · '+missing+' adjuntos ausentes; reimporta por hash':' · adjuntos disponibles'));}catch(e){error(e);}finally{input('project-file').value='';}};
+ input('project-file').onchange=async()=>{stop();try{const file=input('project-file').files?.[0];if(!file||file.size>1024*1024)throw Error('Proyecto no válido');const p=StudioProjectSchema.parse(JSON.parse(await file.text()));const candidate=createMotionDocumentStore(p.document);compileStudioScene(candidate.snapshot(),p.title,p.format,false,p.look);look=p.look??defaultStudioLook();syncLook();store=candidate;title=p.title;input('title-text').value=title;select('format').value=p.format;get<HTMLTextAreaElement>('prompt').value=p.brief;titlePast.length=0;titleFuture.length=0;time=0;rebuild();refresh();const missing=(store.snapshot().media?.assets??[]).filter(a=>!assets.has(a.binaryId)).length;announce('Proyecto abierto'+(missing?' · '+missing+' adjuntos ausentes; reimporta por hash':' · adjuntos disponibles'));}catch(e){error(e);}finally{input('project-file').value='';}};
  window.addEventListener('pagehide',()=>{stop();importAbort?.abort();exportAbort?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);for(const a of assets.values())URL.revokeObjectURL(a.url);},{once:true});
+ const hex=(v:number[])=>'#'+v.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+ const rgb=(v:string)=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)/255);
+ function syncLook(){for(const k of ['gold','accent','background'] as const)input(k).value=hex(look[k]);for(const k of ['light','roughness','fov','orbit'] as const)input(k).value=String(look[k]);}
+ button('look-apply').onclick=()=>{stop();try{const next=StudioLookSchema.parse({schemaVersion:1,gold:rgb(input('gold').value),accent:rgb(input('accent').value),background:rgb(input('background').value),light:Number(input('light').value),roughness:Number(input('roughness').value),fov:Number(input('fov').value),orbit:Number(input('orbit').value)});compileStudioScene(store.snapshot(),title,select('format').value,false,next).next.render(frameIndex());look=next;rebuild();draw();announce('Dirección artística aplicada · guardada con proyecto');}catch(e){error(e);}};
+ syncLook();
  rebuild();refresh();library();announce('Studio local listo · sin proveedor LLM');
 }

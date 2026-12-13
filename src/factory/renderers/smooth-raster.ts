@@ -1,5 +1,6 @@
 // Portable bounded raster pass. No canvas, GPU, external assets or Node APIs.
 // Opaque meshes use per-pixel perspective depth and interpolated vertex normals.
+import type {StudioLook} from '../../sdk/studio-look.js';
 type P={x:number;y:number;z:number};
 type V=readonly number[];
 const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -18,7 +19,7 @@ function png(w:number,h:number,rgba:Uint8Array){
  const data=concat([Uint8Array.of(137,80,78,71,13,10,26,10),chunk('IHDR',concat([u32(w),u32(h),Uint8Array.of(8,6,0,0,0)])),chunk('IDAT',concat(blocks)),chunk('IEND',new Uint8Array())]);
  let binary='';for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));return btoa(binary);
 }
-export function createSmoothRaster(width:number,height:number,view:V){
+export function createSmoothRaster(width:number,height:number,view:V,look?:StudioLook){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>1100000)throw Error('SMOOTH_PIXEL_BUDGET');
  const depth=new Float32Array(width*height).fill(Infinity),pixels=new Uint8Array(width*height*4);
  let minX=width,minY=height,maxX=-1,maxY=-1,work=0,covered=0;
@@ -42,8 +43,8 @@ export function createSmoothRaster(width:number,height:number,view:V){
    let nx=wa*na[0]+wb*nb[0]+wc*nc[0],ny=wa*na[1]+wb*nb[1]+wc*nc[1],nz=wa*na[2]+wb*nb[2]+wc*nc[2];
    const len=Math.hypot(nx,ny,nz)||1;nx/=len;ny/=len;nz/=len;
    if(nx*view[0]+ny*view[1]+nz*view[2]<0){nx=-nx;ny=-ny;nz=-nz;}
-   const n=[nx,ny,nz],diff=.19+.63*Math.max(0,dot(n,key))+.22*Math.max(0,dot(n,fill)),gloss=.48*Math.pow(Math.max(0,dot(n,half)),28),rim=.12*Math.pow(1-Math.max(0,dot(n,view)),2);
-   const color=(k:number)=>Math.round(255*Math.pow(clamp(Math.pow(base[k],2.2)*diff+gloss+rim*[.45,.68,1][k]),1/2.2));
+   const n=[nx,ny,nz],diff=.19+.63*Math.max(0,dot(n,key))+.22*Math.max(0,dot(n,fill)),gloss=(look?(.15+.65*(1-look.roughness)):.48)*Math.pow(Math.max(0,dot(n,half)),look?8+40*(1-look.roughness):28),rim=.12*Math.pow(1-Math.max(0,dot(n,view)),2);
+   const color=(k:number)=>Math.round(255*Math.pow(clamp((Math.pow(base[k],2.2)*diff+gloss)*(look?(.3+look.light):1)+rim*[.45,.68,1][k]),1/2.2));
    put(x,y,z,color(0),color(1),color(2));
   }
  }

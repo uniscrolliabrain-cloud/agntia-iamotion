@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {StudioLookSchema} from '../../sdk/studio-look.js';
 import {createSmoothRaster} from './smooth-raster.js';
 import {sampleCinematicFrame,type CinematicPlan} from '../graphics/cinematic-sequence.js';
 import {createAestheticField} from '../graphics/aesthetic-runtime.js';
@@ -8,7 +9,7 @@ const sub=(a:readonly number[],b:readonly number[]):V=>[a[0]-b[0],a[1]-b[1],a[2]
 const dot=(a:readonly number[],b:readonly number[])=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a:readonly number[],b:readonly number[]):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=(a:V):V=>{const l=Math.hypot(...a);if(l<1e-8)throw Error('PROJECTED_CAMERA');return [a[0]/l,a[1]/l,a[2]/l];};
-const Config=z.strictObject({width:z.number().int().min(120).max(1920),height:z.number().int().min(120).max(1920),maxTriangles:z.number().int().min(1).max(24000),maxParticles:z.number().int().min(0).max(4096),quality:z.enum(['painter','smooth']).default('painter')});
+const Config=z.strictObject({width:z.number().int().min(120).max(1920),height:z.number().int().min(120).max(1920),maxTriangles:z.number().int().min(1).max(24000),maxParticles:z.number().int().min(0).max(4096),quality:z.enum(['painter','smooth']).default('painter'),look:StudioLookSchema.optional()});
 type Point={x:number;y:number;z:number};
 const fmt=(x:number)=>{if(!Number.isFinite(x))throw Error('PROJECTED_NONFINITE');return x.toFixed(3);};
 const rgb=(c:readonly number[])=>'rgb('+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')+')';
@@ -44,13 +45,13 @@ export function createProjectedFilmRenderer(plan:CinematicPlan,raw:unknown){
    const right=norm(cross(forward,up)),vertical=norm(cross(right,forward)),focal=c.height/(2*Math.tan(camera.fov*Math.PI/360));
    const project=(v:readonly number[]):Point|null=>{const d=sub(v,camera.position),z=dot(d,forward);if(z<=.1)return null;return {x:c.width/2+dot(d,right)*focal/z,y:c.height/2-dot(d,vertical)*focal/z,z};};
    const marks:{z:number;markup:string}[]=[],overlay:string[]=[];
-   const raster=c.quality==='smooth'?createSmoothRaster(c.width,c.height,forward.map(v=>-v)):null;
+   const raster=c.quality==='smooth'?createSmoothRaster(c.width,c.height,forward.map(v=>-v),c.look):null;
    for(const sampled of sf.layers){
     const l=shot.plan.layers.find(x=>x.id===sampled.id)!;
     if(l.kind==='annular'||l.kind==='organic-mesh'){
      const b=l.buffers,points: (Point|null)[]=[];
      for(let i=0;i<b.positions.length;i+=3)points.push(project([b.positions[i],b.positions[i+1],b.positions[i+2]]));
-     const light=norm([-.4,.8,.7]),base=l.kind==='annular'?[.86,.68,.43]:[.42,.78,.85];
+     const light=norm([-.4,.8,.7]),base=l.kind==='annular'?(c.look?.gold??[.86,.68,.43]):(c.look?.accent??[.42,.78,.85]);
      for(let i=0;i<b.indices.length;i+=3){
       const ids=[b.indices[i],b.indices[i+1],b.indices[i+2]],ps=ids.map(x=>points[x]);
       if(ps.some(p=>!p)){clipped++;continue;}

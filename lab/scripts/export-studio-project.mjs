@@ -13,7 +13,7 @@ export async function exportProject(raw,resolveAsset,output,options={}){
  const signal=options.signal;signal?.throwIfAborted();
  if(typeof resolveAsset!=='function')throw Error('EXPORT_PROJECT_INVALID');
  const project=StudioProjectSchema.parse(raw);
- const {document:d,plan,next:renderer,media:compiled,width,height,durationMs:duration}=compileStudioScene(project.document,project.title,project.format);
+ const {document:d,plan,next:renderer,media:compiled,width,height,durationMs:duration}=compileStudioScene(project.document,project.title,project.format,false,project.look);
  const media=compiled?.spec;
  const ff=async args=>execute('ffmpeg',['-nostdin','-hide_banner','-loglevel','error','-y',...args],{timeout:120000,signal,maxBuffer:2*1024*1024});
  const probe=async p=>JSON.parse((await execute('ffprobe',['-v','error','-show_streams','-show_format','-of','json',p],{timeout:10000,signal,maxBuffer:2*1024*1024})).stdout);
