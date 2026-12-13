@@ -22,6 +22,7 @@ if(root){
  const titlePast:string[]=[],titleFuture:string[]=[];
  let renderer:ReturnType<typeof createProjectedFilmRenderer>,mediaPlan:ReturnType<typeof compileLocalMediaTimeline>|undefined;
  let width=540,height=960,clipSerial=0;
+ let exportReady=false,exportAbort:AbortController|undefined;
  const error=(e:unknown)=>status.textContent=e instanceof Error?e.message:'Operación rechazada';
  const announce=(message:string)=>status.textContent=message;
  function compile(candidate:ReturnType<typeof store.snapshot>,label:string,format:string){return compileStudioScene(candidate,label,format,matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -82,11 +83,36 @@ if(root){
  select('format').onchange=()=>transaction(()=>{});
  function download(name:string,data:string,type:string){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
  const envelope=()=>({schemaVersion:1,document:store.snapshot(),title,format:select('format').value,brief:get<HTMLTextAreaElement>('prompt').value,attachments:[...assets.values()].map(a=>({name:a.file.name,...a.record}))});
+ function exportState(){button('mp4').disabled=!exportReady||!!exportAbort;button('cancel-mp4').disabled=!exportAbort;}
+ const endpoint='/__iamotion/export',headers={'X-IAMotion-Local':'1'};
+ async function checkExport(){try{const r=await fetch(endpoint,{headers,cache:'no-store'});exportReady=r.ok&&(await r.json()).enabled===true;}catch{exportReady=false;}exportState();}
+ button('mp4').onclick=async()=>{
+  if(!exportReady||exportAbort)return;
+  stop();const ctl=new AbortController();exportAbort=ctl;exportState();
+  try{
+   const project=StudioProjectSchema.parse(envelope()),revision=project.document.revision;
+   const form=new FormData();form.append('project',JSON.stringify(project));
+   for(const a of project.document.media?.assets??[]){const local=assets.get(a.binaryId);if(!local)throw Error('Adjunto ausente: reimporta los archivos del proyecto');form.append(a.binaryId,local.file,a.binaryId);}
+   announce('Exportando revisión '+revision+' · motor local');
+   const response=await fetch(endpoint,{method:'POST',headers,body:form,signal:ctl.signal});
+   if(!response.ok){const err=await response.json().catch(()=>({error:'LOCAL_EXPORT_FAILED'}));throw Error(err.error??'LOCAL_EXPORT_FAILED');}
+   if(response.headers.get('content-type')!=='video/mp4'||response.headers.get('x-iamotion-revision')!==String(revision))throw Error('Respuesta de render no válida');
+   const blob=await response.blob();if(!blob.size||blob.size>64*1024*1024)throw Error('Tamaño de vídeo no válido');
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+   if(digest!==response.headers.get('x-iamotion-sha256'))throw Error('Hash de vídeo incorrecto');
+   ctl.signal.throwIfAborted();
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='iamotion-r'+revision+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   announce('MP4 verificado · revisión '+revision);
+  }catch(e){if(ctl.signal.aborted)announce('Exportación cancelada');else error(e);}
+  finally{exportAbort=undefined;exportState();}
+ };
+ button('cancel-mp4').onclick=()=>exportAbort?.abort();
+ void checkExport();
  button('export').onclick=()=>download('iamotion-project.json',JSON.stringify(envelope(),null,2),'application/json');
  button('brief').onclick=()=>download('iamotion-brief.json',JSON.stringify(envelope(),null,2),'application/json');
  button('frame-export').onclick=()=>download('iamotion-frame.svg',renderer.render(frameIndex()).svg,'image/svg+xml');
  button('open').onclick=()=>input('project-file').click();
  input('project-file').onchange=async()=>{stop();try{const file=input('project-file').files?.[0];if(!file||file.size>1024*1024)throw Error('Proyecto no válido');const p=StudioProjectSchema.parse(JSON.parse(await file.text()));const candidate=createMotionDocumentStore(p.document);compile(candidate.snapshot(),p.title,p.format);store=candidate;title=p.title;input('title-text').value=title;select('format').value=p.format;get<HTMLTextAreaElement>('prompt').value=p.brief;titlePast.length=0;titleFuture.length=0;time=0;rebuild();refresh();const missing=(store.snapshot().media?.assets??[]).filter(a=>!assets.has(a.binaryId)).length;announce('Proyecto abierto'+(missing?' · '+missing+' adjuntos ausentes; reimporta por hash':' · adjuntos disponibles'));}catch(e){error(e);}finally{input('project-file').value='';}};
- window.addEventListener('pagehide',()=>{stop();importAbort?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);for(const a of assets.values())URL.revokeObjectURL(a.url);},{once:true});
- rebuild();refresh();library();announce('Studio local listo · sin proveedor LLM ni exportación de vídeo general');
+ window.addEventListener('pagehide',()=>{stop();importAbort?.abort();exportAbort?.abort();if(previewUrl)URL.revokeObjectURL(previewUrl);for(const a of assets.values())URL.revokeObjectURL(a.url);},{once:true});
+ rebuild();refresh();library();announce('Studio local listo · sin proveedor LLM');
 }

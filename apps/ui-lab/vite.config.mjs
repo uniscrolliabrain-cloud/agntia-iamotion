@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { localStudioExport } from './local-export.mjs';
 import { composeBehaviors, expandBehavior } from '../../src/factory/behaviors/grammar.ts';
 
 function createFloat() {
@@ -25,7 +26,7 @@ export default defineConfig({
     studio: fileURLToPath(new URL('./studio.html', import.meta.url)),
     particles: fileURLToPath(new URL('./particles.html', import.meta.url)),
   } } },
-  plugins: [{
+  plugins: [localStudioExport(), {
     name: 'ui-lab-validated-timeline',
     resolveId(id) { return id === virtualId ? internalId : undefined; },
     load(id) {
