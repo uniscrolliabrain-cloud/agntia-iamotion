@@ -13,3 +13,6 @@ Verificar commit persistente y checkout limpio, conectar bootstrap real al regis
 
 ## Avance siguiente
 CI https://github.com/uniscrolliabrain-cloud/agente/actions/runs/49115262675 verde; verificado package.json y vendor/iamotion-release.json en rama padre. SHA256 fe5814cf62ae64e03f18042eb5d55617d545d04f2abf017b6dd7202e9420e764. Padre 958d600 prueba de SDK real mediante packageExecutorTool con resolver sintético, no prueba de kernel. Padre 6f35088 CI limpio con lockfile congelado, digest fijo, tests y build:server; aún pendiente de resultado. Se retiraron permisos de escritura del CI. Bootstrap real localizado en EngineService constructor, pero falta resolución de activo desde empresa compilada y persistencia de resultado mediante mecanismo nativo. NO DONE.
+
+## Certificación checkout limpio
+Run 49115623131: integridad vendor, pnpm frozen-lockfile y pruebas del SDK real y adaptador PASS. build:server falla exclusivamente en iamotion-real.test.ts:25-26 TS18046 (resultado unknown). Padre 55adb64 añade estrechamiento de tipos sin relajar assertions. Pendiente nueva ejecución. No demuestra aún bootstrap, kernel, receipt, eventos ni convergencia.
