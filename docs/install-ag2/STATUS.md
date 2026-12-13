@@ -16,3 +16,6 @@ CI https://github.com/uniscrolliabrain-cloud/agente/actions/runs/49115262675 ver
 
 ## Certificación checkout limpio
 Run 49115623131: integridad vendor, pnpm frozen-lockfile y pruebas del SDK real y adaptador PASS. build:server falla exclusivamente en iamotion-real.test.ts:25-26 TS18046 (resultado unknown). Padre 55adb64 añade estrechamiento de tipos sin relajar assertions. Pendiente nueva ejecución. No demuestra aún bootstrap, kernel, receipt, eventos ni convergencia.
+
+## Realineación supervisor
+Patrón y handoff: agente/repo-hijo/docs/repo-hijo. Nueva rama padre campaign/install-ag2-iamotion-main desde 253b17a7; commit 7d85db0 trasplanta exclusivamente SDK, dependencia, lock y adaptador/tests, movidos a tests/capacidades. Se conserva rama previa. Sin modificar app/service/index ni contratos compartidos. Pendiente montaje común AG1 (capability-installations.ts no existe en main inspeccionado), CI y PR a main. Capacidad pura sin efecto ficticio. NO DONE.
