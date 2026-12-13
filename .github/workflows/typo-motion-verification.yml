@@ -39,6 +39,13 @@ jobs:
           ffmpeg -hide_banner -decoders | grep -w librsvg
       - run: bash lab/scripts/verify-cinematic-fixture.sh "${{ runner.temp }}/iamotion-av01"
       - run: bash lab/scripts/verify-projected-film.sh "${{ runner.temp }}/iamotion-av02"
+      - run: bash lab/scripts/verify-smooth-film.sh "${{ runner.temp }}/iamotion-r2-mt02" "${{ runner.temp }}/iamotion-av02"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-r2-mt02-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-r2-mt02/
+          if-no-files-found: error
+          retention-days: 30
       - run: bash lab/scripts/verify-media-film.sh "${{ runner.temp }}/iamotion-av03" "${{ runner.temp }}/iamotion-av02/av02.mp4"
       - run: pnpm build:demo
       - run: bash lab/scripts/verify-studio-browser.sh "${{ runner.temp }}/iamotion-av04" "${{ runner.temp }}/iamotion-av03"

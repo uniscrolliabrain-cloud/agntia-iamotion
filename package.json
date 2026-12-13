@@ -1,6 +1,6 @@
 {
   "name": "@agntia/motion",
-  "version": "0.0.1-alpha.8",
+  "version": "0.0.1-alpha.9",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",

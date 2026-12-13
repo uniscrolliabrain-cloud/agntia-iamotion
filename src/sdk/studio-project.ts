@@ -18,7 +18,7 @@ export function compileStudioScene(document:unknown,title:unknown,format:unknown
  const camera={position:[3,4,10],target:[0,0,0],fov:36};
  const policy={surface:{glass:true,spatial:true,reducedMotion,intensity:1},particles:true,maxParticles:512,maxVertices:10000,maxSculptureParts:0};
  const plan=compileCinematicSequence({version:1,id:'studio-film',fps,shots:[{id:'one',overlapMs:0,cameraFrom:camera,cameraTo:{...camera,position:[-3,3,9]},ambient:{base:[.08,.1,.16],lights:[{id:'key',color:[.2,.35,.55],x:.5,y:.3,radius:.8,strength:.8,drift:.12,phase:0}],periodMs:8000,intensity:1,reducedMotion:false,active:true},scene}]},policy,new Map([['title',{schemaVersion:1,sourceText:label,locale:'es',direction:'auto',writingMode:'horizontal-tb',spans:[]}]]),new Set(['ambient','camera','surface','editorial','mesh','particles']));
- const next=createProjectedFilmRenderer(plan,{width,height,maxTriangles:12000,maxParticles:512});
+ const next=createProjectedFilmRenderer(plan,{width,height,maxTriangles:12000,maxParticles:512,quality:'smooth'});
  const media=d.media?compileLocalMediaTimeline(d.media,new Set(d.media.assets.filter(a=>a.media.kind==='audio').map(a=>a.binaryId)),true):undefined;
  return {document:d,plan,next,media,width,height,fps,durationMs};
 }

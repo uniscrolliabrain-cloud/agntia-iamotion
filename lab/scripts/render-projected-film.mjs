@@ -18,12 +18,12 @@ const layers=[
 const spec={version:1,id:'av02',fps,shots:[{id:'one',overlapMs:0,cameraFrom,cameraTo,ambient:{base:[.08,.1,.16],lights:[{id:'key',color:[.2,.35,.55],x:.5,y:.3,radius:.8,strength:.8,drift:.12,phase:0}],periodMs:8000,intensity:1,reducedMotion:false,active:true},scene:{version:1,id:'matter',durationMs,layers}}]};
 const policy={surface:{glass:true,spatial:true,reducedMotion:false,intensity:1},particles:true,maxParticles:200,maxVertices:3000,maxSculptureParts:0};
 const plan=compileCinematicSequence(spec,policy,new Map([['title',text]]),new Set(['ambient','camera','surface','editorial','mesh','particles']));
-const renderer=createProjectedFilmRenderer(plan,{width,height,maxTriangles:4000,maxParticles:200});
+const renderer=createProjectedFilmRenderer(plan,{width,height,maxTriangles:4000,maxParticles:200,quality:process.env.IAMOTION_RENDER_QUALITY==='smooth'?'smooth':'painter'});
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const dir=join(root,'frames');await mkdir(dir,{recursive:true});
 const hashes=[],counts=[];let closed=false;
 const receipt=await renderCinematicFrames(plan,{async render(f){const r=renderer.render(f.frame);assert.ok(r.triangleCount>1000&&r.particleCount===180&&r.clipped===0);hashes.push(hash(r.svg));counts.push({triangles:r.triangleCount,particles:r.particleCount});await writeFile(join(dir,'frame-'+String(f.frame).padStart(3,'0')+'.svg'),r.svg);},async close(){closed=true;}},{maxFrames:48});
 assert.equal(closed,true);assert.equal(receipt.rendered,48);assert.equal(new Set(hashes).size,48);
 for(const i of [47,0,24,7,47])assert.equal(hash(renderer.render(i).svg),hashes[i]);
-await writeFile(join(root,'manifest.json'),JSON.stringify({synthetic:true,renderer:'cpu-svg-painter',width,height,fps,durationMs,hashes,counts,scope:'projected annular and organic mesh, particle positions, ambient and editorial; painter approximation'},null,2)+'\n');
+await writeFile(join(root,'manifest.json'),JSON.stringify({synthetic:true,renderer:process.env.IAMOTION_RENDER_QUALITY==='smooth'?'cpu-zbuffer-smooth':'cpu-svg-painter',width,height,fps,durationMs,hashes,counts,scope:'projected annular and organic mesh, particle positions, ambient and editorial; painter approximation'},null,2)+'\n');
 console.log('AV02_PROJECTED_FRAMES_VERIFIED',receipt.rendered,counts[0]);
