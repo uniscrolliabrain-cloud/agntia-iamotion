@@ -1,0 +1,299 @@
+{
+  "schemaVersion": "1.0",
+  "revision": 1,
+  "source": "agntia-iamotion",
+  "packageName": "@agntia/motion",
+  "packageVersion": "0.0.1-alpha.0",
+  "auditedBase": "651016286aacacc4346831cc32d47a59d7eecc31",
+  "implementationRevision": "829df1570da01bb35e6602e3dfbdfbce75deb534",
+  "artifactDigest": null,
+  "contractDigest": null,
+  "tests": "NOT_RUN",
+  "entries": [
+    {
+      "nativeId": "motion.behavior.compile",
+      "path": "src/factory/behaviors/grammar.ts",
+      "symbol": "composeBehaviors",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-behavior-compile"
+      },
+      "source": "agntia-iamotion",
+      "status": "executor-exported",
+      "blocker": "Host asset revision and C8 packaging pending",
+      "sourceRevision": "829df1570da01bb35e6602e3dfbdfbce75deb534",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "aesthetic.scene",
+      "path": "src/factory/graphics/aesthetic-runtime.ts",
+      "symbol": "compileAestheticScene",
+      "semantic": {
+        "family": "capability",
+        "key": "aesthetic-scene"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Host policy, locked text, feature set",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "aesthetic.sample",
+      "path": "src/factory/graphics/aesthetic-runtime.ts",
+      "symbol": "sampleAestheticScene",
+      "semantic": {
+        "family": "capability",
+        "key": "aesthetic-sample"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Authorized compiled plan",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "cinematic.sequence",
+      "path": "src/factory/graphics/cinematic-sequence.ts",
+      "symbol": "compileCinematicSequence",
+      "semantic": {
+        "family": "capability",
+        "key": "cinematic-sequence"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Host policy, locked text, feature set",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "cinematic.frame",
+      "path": "src/factory/graphics/cinematic-sequence.ts",
+      "symbol": "sampleCinematicFrame",
+      "semantic": {
+        "family": "capability",
+        "key": "cinematic-frame"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Authorized compiled plan",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "spatial.compile",
+      "path": "src/factory/graphics/spatial-choreography.ts",
+      "symbol": "compileSpatialChoreography",
+      "semantic": {
+        "family": "capability",
+        "key": "spatial-compile"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Host layout and reduced-motion policy",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "spatial.sample",
+      "path": "src/factory/graphics/spatial-choreography.ts",
+      "symbol": "sampleSpatialChoreography",
+      "semantic": {
+        "family": "capability",
+        "key": "spatial-sample"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Validated plan and host policy",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "spatial.gradient",
+      "path": "src/factory/graphics/spatial-choreography.ts",
+      "symbol": "sampleLivingGradient",
+      "semantic": {
+        "family": "capability",
+        "key": "spatial-gradient"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Host palette and reduced-motion policy",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "composition.bind",
+      "path": "src/factory/graphics/behavior-tracks.ts",
+      "symbol": "bindCompositionBehaviors",
+      "semantic": {
+        "family": "capability",
+        "key": "composition-bind"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Authorized composition and assets",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "composition.sample",
+      "path": "src/factory/graphics/behavior-tracks.ts",
+      "symbol": "sampleCompositionFrame",
+      "semantic": {
+        "family": "capability",
+        "key": "composition-sample"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Validated binding and frame",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "optical.resolve",
+      "path": "src/factory/materials/optical-layer.ts",
+      "symbol": "resolveOpticalLayers",
+      "semantic": {
+        "family": "capability",
+        "key": "optical-resolve"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Host optical policy",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "optical.css",
+      "path": "src/factory/materials/optical-layer.ts",
+      "symbol": "opticalCss",
+      "semantic": {
+        "family": "capability",
+        "key": "optical-css"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Resolved pose and renderer support",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "aesthetic.session",
+      "path": "src/sdk/aesthetic-session.ts",
+      "symbol": "createAestheticSession",
+      "semantic": {
+        "family": "capability",
+        "key": "aesthetic-session"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Trusted host adapter; lifecycle not standalone C8",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.status",
+      "path": "src/integration/local-api.ts",
+      "symbol": "createLocalVisualApi",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-status"
+      },
+      "source": "agntia-iamotion",
+      "status": "local-route",
+      "blocker": "Host authority; local status only",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.assets.read",
+      "path": "src/sdk/visual-library.ts",
+      "symbol": "readVisualAsset",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-assets-read"
+      },
+      "source": "agntia-iamotion",
+      "status": "sdk-exported",
+      "blocker": "Versioned manifest, host reader/authority; no binary delivery",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.spec.propose",
+      "path": "src/contracts.ts",
+      "symbol": "capabilityNames",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-spec-propose"
+      },
+      "source": "agntia-iamotion",
+      "status": "declared",
+      "blocker": "No matching governed operation established",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.preview.request",
+      "path": "src/integration/local-api.ts",
+      "symbol": "createLocalVisualApi",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-preview-request"
+      },
+      "source": "agntia-iamotion",
+      "status": "synthetic-route",
+      "blocker": "Synthetic events only; no actual preview",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.render.request",
+      "path": "src/contracts.ts",
+      "symbol": "capabilityNames",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-render-request"
+      },
+      "source": "agntia-iamotion",
+      "status": "declared",
+      "blocker": "No governed render dispatch established",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    },
+    {
+      "nativeId": "motion.jobs.read",
+      "path": "src/contracts.ts",
+      "symbol": "capabilityNames",
+      "semantic": {
+        "family": "capability",
+        "key": "motion-jobs-read"
+      },
+      "source": "agntia-iamotion",
+      "status": "declared",
+      "blocker": "No governed job reader established",
+      "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
+      "roleSuggested": "diseno",
+      "grant": false
+    }
+  ]
+}
