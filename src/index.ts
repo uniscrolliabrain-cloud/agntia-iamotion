@@ -83,3 +83,5 @@ export type { Capability as LivingSkillCapability } from './sdk/living-skill.js'
 export * from './sdk/capability-registry.js';
 
 export * from './sdk/motion-document.js';
+
+export * from './sdk/behavior-executor.js';
