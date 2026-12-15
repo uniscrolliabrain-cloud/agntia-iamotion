@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
-  "revision": 2,
+  "revision": 3,
   "source": "agntia-iamotion",
   "packageName": "@agntia/motion",
   "packageVersion": "0.0.1-alpha.1",
   "auditedBase": "651016286aacacc4346831cc32d47a59d7eecc31",
-  "implementationRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+  "implementationRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
   "artifactDigest": null,
   "contractDigest": null,
   "tests": "NOT_RUN",
@@ -26,12 +26,17 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "assetId",
         "specification"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "aesthetic.scene",
@@ -49,12 +54,17 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "aesthetic.sample",
@@ -72,13 +82,18 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision",
         "timeMs"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "cinematic.sequence",
@@ -96,12 +111,17 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "cinematic.frame",
@@ -119,13 +139,18 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision",
         "frame"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "spatial.compile",
@@ -143,12 +168,17 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "spatial.sample",
@@ -166,13 +196,18 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision",
         "timeMs"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "spatial.gradient",
@@ -190,13 +225,18 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision",
         "timeMs"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "composition.bind",
@@ -207,11 +247,24 @@
         "key": "composition-bind"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Authorized composition and assets",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "composition.sample",
@@ -222,11 +275,25 @@
         "key": "composition-sample"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Validated binding and frame",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
+      "input": [
+        "resourceId",
+        "revision",
+        "frame"
+      ],
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "optical.resolve",
@@ -244,12 +311,17 @@
       "grant": false,
       "executorPath": "src/sdk/capability-package.ts",
       "executorSymbol": "createIAMotionCapabilityPackage",
-      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
       "input": [
         "resourceId",
         "revision"
       ],
-      "output": "confirmed pure result; no external effect"
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "optical.css",
@@ -260,11 +332,24 @@
         "key": "optical-css"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Resolved pose and renderer support",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "Confirmed computational result; no external write",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "aesthetic.session",
@@ -279,7 +364,12 @@
       "blocker": "Trusted host adapter; lifecycle not standalone C8",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.status",
@@ -294,7 +384,12 @@
       "blocker": "Host authority; local status only",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.assets.read",
@@ -305,11 +400,24 @@
         "key": "motion-assets-read"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Versioned manifest, host reader/authority; no binary delivery",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "d5d614486fa4815d29f45ec6f701223e777dc8cd",
+      "input": [
+        "snapshotId",
+        "binaryId"
+      ],
+      "output": "Approved versioned asset metadata; no binary",
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.spec.propose",
@@ -324,7 +432,12 @@
       "blocker": "No matching governed operation established",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.preview.request",
@@ -339,7 +452,12 @@
       "blocker": "Synthetic events only; no actual preview",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.render.request",
@@ -354,7 +472,12 @@
       "blocker": "No governed render dispatch established",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     },
     {
       "nativeId": "motion.jobs.read",
@@ -369,7 +492,12 @@
       "blocker": "No governed job reader established",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "installed": false,
+      "published": false,
+      "authorized": false,
+      "ready": false,
+      "tested": false
     }
   ]
 }
