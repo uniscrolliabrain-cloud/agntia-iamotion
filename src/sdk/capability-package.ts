@@ -39,12 +39,13 @@ const rows = [
  ['spatial.gradient','Sample living gradient','Sample authorized palette with host reduced-motion policy.',timeInputs,{gradient:{type:'array'}}],
  ['optical.resolve','Resolve optical layers','Resolve authorized optical policies and contrast.',refInputs,{poses:{type:'array'}}],
 ] as const;
-function manifest(){
+export function buildMotionPackageManifest(){
  return {packageName:'@agntia/motion',version:MOTION_PACKAGE_VERSION,contractVersion:1 as const,origin:'agntia-iamotion',capabilities:rows.map(([id,name,description,inputs,outputs])=>contract(id,name,description,inputs,outputs))};
 }
 function withReducedMotion(raw:unknown, reduced:boolean){
  const obj=z.record(z.string(),z.unknown()).parse(raw);
- return {...obj,reducedMotion:reduced||obj.reducedMotion===true};
+ if(typeof obj.reducedMotion!=='boolean')throw Error('IAMOTION_REDUCED_MOTION_POLICY_INVALID');
+ return {...obj,reducedMotion:reduced||obj.reducedMotion};
 }
 function scenePolicy(raw:unknown,reduced:boolean){
  const obj=z.record(z.string(),z.unknown()).parse(raw);
@@ -71,15 +72,15 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_DENIED');
   ctx.signal.throwIfAborted();
   let output:unknown;
-  const time='timeMs' in input?input.timeMs:0;
+  const time=Time.safeParse(raw);
   switch(id){
    case 'aesthetic.scene':output=compileAestheticScene(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features);break;
-   case 'aesthetic.sample':output=sampleAestheticScene(compileAestheticScene(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features),time);break;
+   case 'aesthetic.sample':output=sampleAestheticScene(compileAestheticScene(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features),time.success?time.data.timeMs:0);break;
    case 'cinematic.sequence':output=compileCinematicSequence(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features);break;
-   case 'cinematic.frame':output=sampleCinematicFrame(compileCinematicSequence(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features),'frame' in input?input.frame:0);break;
+   case 'cinematic.frame':output=sampleCinematicFrame(compileCinematicSequence(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features),Frame.parse(raw).frame);break;
    case 'spatial.compile':output=compileSpatialChoreography(withReducedMotion(resource.specification,resource.reducedMotion));break;
-   case 'spatial.sample':output=sampleSpatialChoreography(withReducedMotion(resource.specification,resource.reducedMotion),time);break;
-   case 'spatial.gradient':output=sampleLivingGradient(withReducedMotion(resource.specification,resource.reducedMotion),time);break;
+   case 'spatial.sample':output=sampleSpatialChoreography(withReducedMotion(resource.specification,resource.reducedMotion),time.success?time.data.timeMs:0);break;
+   case 'spatial.gradient':output=sampleLivingGradient(withReducedMotion(resource.specification,resource.reducedMotion),time.success?time.data.timeMs:0);break;
    case 'optical.resolve':output=resolveOpticalLayers(resource.specification,withReducedMotion(resource.policy,resource.reducedMotion));break;
   }
   ctx.signal.throwIfAborted();
@@ -87,5 +88,5 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   ctx.signal.throwIfAborted();
   return {outcome:'confirmed',output:jsonOutput(output)};
  };
- return {manifest:manifest(),executors};
+ return {manifest:buildMotionPackageManifest(),executors};
 }

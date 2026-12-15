@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline } from '../dist/index.js';
+const ctx={tenantId:'tenant-a',actorId:'actor-a',idempotencyKey:'claim-a',signal:new AbortController().signal};
+const assetId='v_00000000-0000-4000-8000-000000000001';
+const asset={tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:1000};
+const behavior={assetId,specification:{mode:'serial',clips:[{spec:{schemaVersion:1,behaviorId:'fade',visualId:assetId,target:{kind:'visual'},primitive:'reveal',trigger:'manual',state:'manual',tracks:[{property:'opacity',unit:'ratio',keyframes:[{t:0,value:0.1,easing:'linear'},{t:1,value:0.3,easing:'linear'}]}],durationMs:500,loop:false,reducedMotion:{kind:'static',at:1},bounds:{maxDurationMs:1000},evidenceIds:[],status:'proposed'}}]}};
+const spec={nodes:[{id:'card',group:'g',order:0,depth:2,from:{x:0,y:0,width:100,height:100},to:{x:20,y:10,width:100,height:100},relation:1,visibility:'retain'}],durationMs:300,staggerMs:0,intensity:1,reducedMotion:false};
+const ref={resourceId:'visual-1',revision:'r1'};
+const host={resolveAsset:async()=>asset,current:async()=>true,resolveVisual:async(c,id,r)=>({...r,tenantId:c.tenantId,actorId:c.actorId,capabilityId:id,specification:spec,policy:{},lockedText:new Map(),features:new Set(),reducedMotion:true}),currentVisual:async()=>true};
+test('C8 manifest and executors match exactly and package version is stable',()=>{
+ const p=createIAMotionCapabilityPackage(host);
+ assert.deepEqual(p.manifest,buildMotionPackageManifest());
+ assert.equal(p.manifest.version,'0.0.1-alpha.1');
+ assert.equal(p.manifest.capabilities.length,9);
+ assert.deepEqual(Object.keys(p.executors).sort(),p.manifest.capabilities.map(c=>c.id).sort());
+});
+test('compile real behavior, exact endpoint and reduced motion',async()=>{
+ const p=createIAMotionCapabilityPackage(host);
+ const r=await p.executors['motion.behavior.compile'](behavior,ctx);
+ assert.equal(r.outcome,'confirmed');assert.equal(r.output.status,'proposed');
+ assert.equal(sampleBehaviorTimeline(r.output,500)[0].value,0.3);
+ assert.equal(sampleBehaviorTimeline(r.output,0,true)[0].value,0.3);
+});
+test('deny mismatched actor and revoked asset',async()=>{
+ const p=createIAMotionCapabilityPackage({...host,resolveAsset:async()=>({...asset,actorId:'other'})});
+ await assert.rejects(p.executors['motion.behavior.compile'](behavior,ctx),/IAMOTION_ASSET_DENIED/);
+ let calls=0;const q=createIAMotionCapabilityPackage({...host,current:async()=>++calls===1});
+ await assert.rejects(q.executors['motion.behavior.compile'](behavior,ctx),/IAMOTION_ASSET_REVOKED/);
+});
+test('host reduced motion cannot be overridden by client',async()=>{
+ const p=createIAMotionCapabilityPackage(host);
+ const result=await p.executors['spatial.sample']({...ref,timeMs:0},ctx);
+ assert.equal(result.output[0].transform,'none');
+ assert.equal(result.output[0].backdropBlurPx,0);
+ await assert.rejects(p.executors['spatial.sample']({...ref,timeMs:0,reducedMotion:false},ctx));
+});
+test('resource revision/tenant/capability mismatch, revocation and cancel fail closed',async()=>{
+ for(const bad of [{revision:'r2'},{tenantId:'other'},{capabilityId:'spatial.compile'}]){
+  const p=createIAMotionCapabilityPackage({...host,resolveVisual:async(c,id,r)=>({...await host.resolveVisual(c,id,r),...bad})});
+  await assert.rejects(p.executors['spatial.sample']({...ref,timeMs:0},ctx),/IAMOTION_RESOURCE_DENIED/);
+ }
+ let calls=0;const q=createIAMotionCapabilityPackage({...host,currentVisual:async()=>++calls===1});
+ await assert.rejects(q.executors['spatial.sample']({...ref,timeMs:0},ctx),/IAMOTION_RESOURCE_REVOKED/);
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(q.executors['spatial.sample']({...ref,timeMs:0},{...ctx,signal:controller.signal}));
+});
