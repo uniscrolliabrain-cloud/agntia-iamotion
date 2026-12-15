@@ -85,3 +85,5 @@ export * from './sdk/capability-registry.js';
 export * from './sdk/motion-document.js';
 
 export * from './sdk/behavior-executor.js';
+
+export * from './sdk/capability-package.js';
