@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline } from '../dist/index.js';
+import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline, visualManifestId } from '../dist/index.js';
 const ctx={tenantId:'tenant-a',actorId:'actor-a',idempotencyKey:'claim-a',signal:new AbortController().signal};
 const assetId='v_00000000-0000-4000-8000-000000000001';
 const asset={tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:1000};
@@ -55,4 +55,15 @@ test('optical CSS uses authorized layer and rejects caller policy',async()=>{
  const result=await p.executors['optical.css'](ref,ctx);
  assert.equal(result.output['--ag-optical-blur'],'0px');
  await assert.rejects(p.executors['optical.css']({...ref,opticalSupported:true},ctx));
+});
+
+test('asset metadata uses verified manifest and revocation fails closed',async()=>{
+ const binaryId='b'.repeat(64),manifest={schemaVersion:1,tenantId:ctx.tenantId,revision:1,assets:[{binaryId,mime:'image/png',bytes:100,rights:'approved'}]};
+ const snapshotId=await visualManifestId(manifest);
+ const reader={readManifest:async()=>manifest,isAssetReadable:async()=>true};
+ const p=createIAMotionCapabilityPackage({...host,assets:{authority:{authorize:async()=>true},reader:()=>reader}});
+ const r=await p.executors['motion.assets.read']({snapshotId,binaryId},ctx);
+ assert.equal(r.output.asset.binaryId,binaryId);assert.equal(r.output.revision,1);
+ let calls=0;const q=createIAMotionCapabilityPackage({...host,assets:{authority:{authorize:async()=>++calls===1},reader:()=>reader}});
+ await assert.rejects(q.executors['motion.assets.read']({snapshotId,binaryId},ctx),/IAMOTION_ASSET_REVOKED/);
 });

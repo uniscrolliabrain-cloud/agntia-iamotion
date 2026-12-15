@@ -127,10 +127,11 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   const input=AssetRead.parse(raw);
   if(!host.assets)throw Error('IAMOTION_ASSET_PORT_UNAVAILABLE');
   const identity={tenantId:ctx.tenantId,actorId:ctx.actorId,correlationId:ctx.idempotencyKey};
-  const result=await readVisualAsset(input,identity,host.assets.authority,host.assets.reader(ctx));
+  const reader=host.assets.reader(ctx);
+  const result=await readVisualAsset(input,identity,host.assets.authority,reader);
   ctx.signal.throwIfAborted();
   if(result.status!=='available')throw Error('IAMOTION_ASSET_'+result.status.toUpperCase());
-  if(!await host.assets.authority.authorize(identity,'motion.assets.read'))throw Error('IAMOTION_ASSET_REVOKED');
+  if(!await reader.isAssetReadable({tenantId:ctx.tenantId,binaryId:input.binaryId})||!await host.assets.authority.authorize(identity,'motion.assets.read'))throw Error('IAMOTION_ASSET_REVOKED');
   ctx.signal.throwIfAborted();
   return {outcome:'confirmed',output:result};
  };
