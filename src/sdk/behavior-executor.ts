@@ -23,12 +23,13 @@ export interface MotionBehaviorHost {
 }
 export const MOTION_BEHAVIOR_COMPILE = 'motion.behavior.compile';
 /** Pure compiler operation; confirmed means a timeline was compiled, not rendered or persisted. */
-export function createMotionBehaviorExecutor(host:MotionBehaviorHost) {
- return async (raw:unknown, ctx:MotionExecutionContext) => {
+export async function compileAuthorizedBehavior(host:MotionBehaviorHost, raw:unknown, ctx:MotionExecutionContext) {
   ctx.signal.throwIfAborted();
   if(!ctx.tenantId.trim()||!ctx.actorId.trim()||!ctx.idempotencyKey.trim()) throw Error('IAMOTION_PRINCIPAL_REQUIRED');
   const input=MotionBehaviorCompileInputSchema.parse(raw);
-  const asset=Asset.parse(await host.resolveAsset(ctx,input.assetId));
+  const resolved=await host.resolveAsset(ctx,input.assetId);
+  if(!resolved)throw Error('IAMOTION_ASSET_DENIED');
+  const asset=Asset.parse(resolved);
   if(asset.tenantId!==ctx.tenantId||asset.actorId!==ctx.actorId||asset.visualId!==input.assetId) throw Error('IAMOTION_ASSET_DENIED');
   if(new Set(asset.partIds).size!==asset.partIds.length||new Set(asset.properties).size!==asset.properties.length) throw Error('IAMOTION_ASSET_POLICY_INVALID');
   if(!await host.current(ctx,structuredClone(asset))) throw Error('IAMOTION_ASSET_DENIED');
@@ -38,6 +39,11 @@ export function createMotionBehaviorExecutor(host:MotionBehaviorHost) {
   ctx.signal.throwIfAborted();
   if(!await host.current(ctx,structuredClone(asset))) throw Error('IAMOTION_ASSET_REVOKED');
   ctx.signal.throwIfAborted();
+  return {timeline:result.timeline,asset};
+}
+export function createMotionBehaviorExecutor(host:MotionBehaviorHost) {
+ return async (raw:unknown,ctx:MotionExecutionContext)=>{
+  const result=await compileAuthorizedBehavior(host,raw,ctx);
   return {outcome:'confirmed' as const,output:result.timeline};
  };
 }
