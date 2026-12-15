@@ -18,7 +18,7 @@ const temp=mkdtempSync(join(tmpdir(),'iamotion-pack-'));
 let stage;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
- run('pnpm',['install','--frozen-lockfile']);
+ run('pnpm',['install','--frozen-lockfile','--ignore-scripts']);
  rmSync(join(root,'dist'),{recursive:true,force:true});
  run('pnpm',['build']);
  run('pnpm',['test']);
