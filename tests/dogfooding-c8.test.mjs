@@ -12,7 +12,7 @@ test('C8 manifest and executors match exactly and package version is stable',()=
  const p=createIAMotionCapabilityPackage(host);
  assert.deepEqual(p.manifest,buildMotionPackageManifest());
  assert.equal(p.manifest.version,'0.0.1-alpha.1');
- assert.equal(p.manifest.capabilities.length,9);
+ assert.equal(p.manifest.capabilities.length,13);
  assert.deepEqual(Object.keys(p.executors).sort(),p.manifest.capabilities.map(c=>c.id).sort());
 });
 test('compile real behavior, exact endpoint and reduced motion',async()=>{
@@ -44,4 +44,15 @@ test('resource revision/tenant/capability mismatch, revocation and cancel fail c
  await assert.rejects(q.executors['spatial.sample']({...ref,timeMs:0},ctx),/IAMOTION_RESOURCE_REVOKED/);
  const controller=new AbortController();controller.abort();
  await assert.rejects(q.executors['spatial.sample']({...ref,timeMs:0},{...ctx,signal:controller.signal}));
+});
+
+test('asset metadata read fails closed without host port',async()=>{
+ const p=createIAMotionCapabilityPackage(host);
+ await assert.rejects(p.executors['motion.assets.read']({snapshotId:'a'.repeat(64),binaryId:'b'.repeat(64)},ctx),/IAMOTION_ASSET_PORT_UNAVAILABLE/);
+});
+test('optical CSS uses authorized layer and rejects caller policy',async()=>{
+ const p=createIAMotionCapabilityPackage({...host,resolveVisual:async(c,id,r)=>({...await host.resolveVisual(c,id,r),specification:[{id:'card',depth:1,focus:1,relation:1,press:0,base:[1,1,1],ink:[0,0,0],backdrop:[1,1,1]}],policy:{glass:true,refraction:true,reducedMotion:false,intensity:1,maxGlassLayers:1},opticalLayerId:'card',opticalSupported:false})});
+ const result=await p.executors['optical.css'](ref,ctx);
+ assert.equal(result.output['--ag-optical-blur'],'0px');
+ await assert.rejects(p.executors['optical.css']({...ref,opticalSupported:true},ctx));
 });
