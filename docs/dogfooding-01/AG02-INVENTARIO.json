@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
-  "revision": 1,
+  "revision": 2,
   "source": "agntia-iamotion",
   "packageName": "@agntia/motion",
-  "packageVersion": "0.0.1-alpha.0",
+  "packageVersion": "0.0.1-alpha.1",
   "auditedBase": "651016286aacacc4346831cc32d47a59d7eecc31",
-  "implementationRevision": "829df1570da01bb35e6602e3dfbdfbce75deb534",
+  "implementationRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
   "artifactDigest": null,
   "contractDigest": null,
   "tests": "NOT_RUN",
@@ -19,11 +19,19 @@
         "key": "motion-behavior-compile"
       },
       "source": "agntia-iamotion",
-      "status": "executor-exported",
-      "blocker": "Host asset revision and C8 packaging pending",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "829df1570da01bb35e6602e3dfbdfbce75deb534",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "assetId",
+        "specification"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "aesthetic.scene",
@@ -34,11 +42,19 @@
         "key": "aesthetic-scene"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Host policy, locked text, feature set",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "aesthetic.sample",
@@ -49,11 +65,20 @@
         "key": "aesthetic-sample"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Authorized compiled plan",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision",
+        "timeMs"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "cinematic.sequence",
@@ -64,11 +89,19 @@
         "key": "cinematic-sequence"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Host policy, locked text, feature set",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "cinematic.frame",
@@ -79,11 +112,20 @@
         "key": "cinematic-frame"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Authorized compiled plan",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision",
+        "frame"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "spatial.compile",
@@ -94,11 +136,19 @@
         "key": "spatial-compile"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Host layout and reduced-motion policy",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "spatial.sample",
@@ -109,11 +159,20 @@
         "key": "spatial-sample"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Validated plan and host policy",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision",
+        "timeMs"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "spatial.gradient",
@@ -124,11 +183,20 @@
         "key": "spatial-gradient"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Host palette and reduced-motion policy",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision",
+        "timeMs"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "composition.bind",
@@ -169,11 +237,19 @@
         "key": "optical-resolve"
       },
       "source": "agntia-iamotion",
-      "status": "sdk-exported",
-      "blocker": "Host optical policy",
+      "status": "c8-factory-exported",
+      "blocker": "Host ports, artifact pin, parent staging and tests pending",
       "sourceRevision": "651016286aacacc4346831cc32d47a59d7eecc31",
       "roleSuggested": "diseno",
-      "grant": false
+      "grant": false,
+      "executorPath": "src/sdk/capability-package.ts",
+      "executorSymbol": "createIAMotionCapabilityPackage",
+      "executorRevision": "4fe5ace20e9fb93fbf7847fbab1b0cc110bcf11e",
+      "input": [
+        "resourceId",
+        "revision"
+      ],
+      "output": "confirmed pure result; no external effect"
     },
     {
       "nativeId": "optical.css",
