@@ -1,0 +1,14 @@
+# AG02 — ENTREGA FINAL DOGFOODING-01
+Repo uniscrolliabrain-cloud/agntia-iamotion; rama campaign/dogfooding-01/ag02. Código final d5d614486fa4815d29f45ec6f701223e777dc8cd. Base 651016286aacacc4346831cc32d47a59d7eecc31. Cuatro MT entregados por SHA, no merge. SDK privado @agntia/motion 0.0.1-alpha.1, factory createIAMotionCapabilityPackage y buildMotionPackageManifest.
+
+## Inventario
+13 IDs C8: motion.behavior.compile, aesthetic.scene, aesthetic.sample, cinematic.sequence, cinematic.frame, spatial.compile, spatial.sample, spatial.gradient, optical.resolve, optical.css, composition.bind, composition.sample, motion.assets.read. Inventario machine-readable AG02-INVENTARIO.json rev3, 19 entradas clasificadas. aesthetic.session es lifecycle SDK con adapter, no operación C8; motion.status local, motion.spec.propose declarado, motion.preview.request sintético, motion.render.request y motion.jobs.read declarados sin backend gobernado. No elevar helpers a permisos. No afirmar producción.
+
+## Código por macroturno
+MT01 829df157 compilador y registry; MT02 5c1e3454 y 4fe5ace2 factory y pruebas; MT03 6c070b47 y c2149c02 empaquetado y salida limitada; MT04 67767fb2 y d5d61448 composición, CSS, metadatos y revalidación. Ocho casos de test focal escritos, NOT_RUN. Composición recompila con asset autorizado y target map host; no aceptar binding arbitrario. Lectura sólo metadatos, manifiesto verificado por hash y autorización antes/después, reader scoped al contexto host. Puerto ausente falla cerrado. Host debe resolver current, currentVisual, recursos y revisión, autorizar capacidades/recursos dependientes, no confiar en datos del modelo. El resultado confirmed no equivale a render/persistencia. Límites 4 MiB salida visual provisional.
+
+## Consumo y pin
+En checkout limpio exacto: `pnpm pack:parent ../iamotion-release-ag02`. Requiere Node compatible, pnpm 11.25.0, dependencias disponibles. Produce tarball privado, iamotion-release.json schema2, consumer-lock.json y consumer-evidence.json si gates pasan. ArtifactDigest y manifestDigest: PENDING, no usar SHA histórico ni simular digest. AG11 debe validar manifest con validateCapabilityPackage, verificar tarball/import, adaptar host y sustituir piloto (no montar doble). AG12 consume inventario/aliases descriptivos, no grants. Prueba real desde LAIA requiere tenant/actor autorizado, recurso versionado, bundle/role/PDP, claim y recibo/evento padre; mostrar resultado o bloqueo. No CI ejecutada por este agente; evidencia histórica STATUS.md no certifica este SHA.
+
+## Estado final
+Código y tests publicados. Build/typecheck/test/pack/consumer/CI NOT_RUN, no artefacto medido ni pin final. No checkout privado ejecutable disponible en esta sesión. Bloqueos: host real, integración padre, validación de contratos y consumo, artefacto, gates y pruebas de composición/otras capacidades aún incompletas. Sin main/despliegue. Orquestador decide revisión e integración.

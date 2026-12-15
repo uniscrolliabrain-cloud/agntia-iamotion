@@ -17,7 +17,8 @@ export function sampleTrack(track: TimelineTrack, time: number) {
   if (time <= frames[0].t) return frames[0].value;
   for (let index = 1; index < frames.length; index++) {
     const right = frames[index];
-    if (time <= right.t) {
+    if (time === right.t) return right.value;
+    if (time < right.t) {
       const left = frames[index - 1];
       const ratio = interpolate((time - left.t) / (right.t - left.t), right.easing);
       return left.value + ratio * (right.value - left.value);

@@ -77,8 +77,13 @@ export * from './factory/spatial/demo.js';
 
 export * from './factory/spatial/navigation.js';
 
-export * from './sdk/living-skill.js';
+export { CapabilitySchema, HostManifestSchema, compileLivingSkill } from './sdk/living-skill.js';
+export type { Capability as LivingSkillCapability } from './sdk/living-skill.js';
 
 export * from './sdk/capability-registry.js';
 
 export * from './sdk/motion-document.js';
+
+export * from './sdk/behavior-executor.js';
+
+export * from './sdk/capability-package.js';
