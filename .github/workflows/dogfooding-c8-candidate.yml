@@ -1,0 +1,30 @@
+name: IAMotion private C8 candidate
+on:
+  push:
+    branches:
+      - campaign/dogfooding-02/ag02
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - name: Build private candidate and exercise all C8 operations
+        run: pnpm pack:parent "$RUNNER_TEMP/iamotion-release"
+      - name: Verify measured release evidence
+        run: |
+          cd "$RUNNER_TEMP/iamotion-release"
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; import assert from "node:assert/strict"; const m=JSON.parse(fs.readFileSync("iamotion-release.json")); const hash=p=>crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex"); assert.equal(m.sourceRevision,process.env.GITHUB_SHA); assert.equal(m.artifactDigest,hash(m.artifact)); assert.equal(m.consumerLockDigest,hash("consumer-lock.json")); assert.equal(m.consumerEvidenceDigest,hash("consumer-evidence.json")); console.log(JSON.stringify(m))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iamotion-c8-${{ github.sha }}
+          path: ${{ runner.temp }}/iamotion-release/
+          if-no-files-found: error
+          retention-days: 7

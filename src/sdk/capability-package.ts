@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createMotionBehaviorExecutor, MOTION_BEHAVIOR_COMPILE, type MotionBehaviorHost, type MotionExecutionContext } from './behavior-executor.js';
+import { createMotionBehaviorExecutor, compileAuthorizedBehavior, MOTION_BEHAVIOR_COMPILE, type MotionBehaviorHost, type MotionAuthorizedAsset, type MotionExecutionContext } from './behavior-executor.js';
 import { compileAestheticScene, sampleAestheticScene } from '../factory/graphics/aesthetic-runtime.js';
 import { compileCinematicSequence, sampleCinematicFrame } from '../factory/graphics/cinematic-sequence.js';
 import { compileSpatialChoreography, sampleSpatialChoreography, sampleLivingGradient } from '../factory/graphics/spatial-choreography.js';
@@ -53,7 +53,7 @@ const rows = [
  ['motion.assets.read','Read visual asset metadata','Resolve approved metadata from a versioned manifest; no binary delivery.',{snapshotId:{type:'string',required:true},binaryId:{type:'string',required:true}},{asset:{type:'object'}}],
 ] as const;
 export function buildMotionPackageManifest(){
- return {packageName:'@agntia/motion',version:MOTION_PACKAGE_VERSION,contractVersion:1 as const,origin:'agntia-iamotion',capabilities:rows.map(([id,name,description,inputs,outputs])=>contract(id,name,description,inputs,outputs))};
+ return {packageName:'@agntia/motion',version:MOTION_PACKAGE_VERSION,contractVersion:1 as const,origin:'agntia-iamotion',capabilities:rows.map(([id,name,description,inputs,outputs])=>contract(id,name,description,structuredClone(inputs),structuredClone(outputs)))};
 }
 function withReducedMotion(raw:unknown, reduced:boolean){
  const obj=z.record(z.string(),z.unknown()).parse(raw);
@@ -90,6 +90,7 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_DENIED');
   ctx.signal.throwIfAborted();
   let output:unknown;
+  let dependency:MotionAuthorizedAsset|undefined;
   const time=Time.safeParse(raw);
   switch(id){
    case 'aesthetic.scene':output=compileAestheticScene(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features);break;
@@ -110,14 +111,17 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
    case 'composition.sample':{
     const c=resource.composition;
     if(!c||!(c.targets instanceof Map))throw Error('IAMOTION_COMPOSITION_POLICY_INVALID');
-    const compiled=await createMotionBehaviorExecutor(host)({assetId:c.assetId,specification:c.behaviorSpecification},ctx);
-    const binding=bindCompositionBehaviors(resource.specification,c.compositionId,compiled.output,c.targets);
+    const compiled=await compileAuthorizedBehavior(host,{assetId:c.assetId,specification:c.behaviorSpecification},ctx);
+    dependency=compiled.asset;
+    const binding=bindCompositionBehaviors(resource.specification,c.compositionId,compiled.timeline,c.targets);
     if(!binding.ok)throw Error('IAMOTION_COMPOSITION_REJECTED');
     output=id==='composition.bind'?binding:sampleCompositionFrame(binding,Frame.parse(raw).frame,resource.reducedMotion);break;
    }
   }
   ctx.signal.throwIfAborted();
   if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_REVOKED');
+  ctx.signal.throwIfAborted();
+  if(dependency&&!await host.current(ctx,structuredClone(dependency)))throw Error('IAMOTION_ASSET_REVOKED');
   ctx.signal.throwIfAborted();
   return {outcome:'confirmed',output:jsonOutput(output)};
  };

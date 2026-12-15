@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline, visualManifestId } from '../dist/index.js';
+import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline, visualManifestId, compileCinematicSequence, renderCinematicFrames } from '../dist/index.js';
 const ctx={tenantId:'tenant-a',actorId:'actor-a',idempotencyKey:'claim-a',signal:new AbortController().signal};
 const assetId='v_00000000-0000-4000-8000-000000000001';
 const asset={tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:1000};
@@ -66,4 +66,29 @@ test('asset metadata uses verified manifest and revocation fails closed',async()
  assert.equal(r.output.asset.binaryId,binaryId);assert.equal(r.output.revision,1);
  let calls=0;const q=createIAMotionCapabilityPackage({...host,assets:{authority:{authorize:async()=>++calls===1},reader:()=>reader}});
  await assert.rejects(q.executors['motion.assets.read']({snapshotId,binaryId},ctx),/IAMOTION_ASSET_REVOKED/);
+});
+
+test('composition rejects asset revoked during final resource validation',async()=>{
+ const project={schemaVersion:1,rootId:'root',timebase:1000,fps:{numerator:25,denominator:1},compositions:[{id:'root',viewport:{width:100,height:100},durationTicks:1000,layers:[{id:'card',kind:'shape',shapeId:'rect',inTick:0,outTick:1000}]}]};
+ let assetChecks=0;
+ const p=createIAMotionCapabilityPackage({...host,current:async()=>++assetChecks<3,resolveVisual:async(c,id,r)=>({...await host.resolveVisual(c,id,r),specification:project,composition:{compositionId:'root',assetId,behaviorSpecification:behavior.specification,targets:new Map([['visual','card']])}})});
+ await assert.rejects(p.executors['composition.bind'](ref,ctx),/IAMOTION_ASSET_REVOKED/);
+ assert.equal(assetChecks,3);
+});
+test('manifest copies do not mutate subsequent factory contracts',()=>{
+ const first=buildMotionPackageManifest();
+ first.capabilities.find(c=>c.id==='spatial.compile').inputs.resourceId.type='invalid';
+ const second=buildMotionPackageManifest();
+ assert.equal(second.capabilities.find(c=>c.id==='spatial.compile').inputs.resourceId.type,'string');
+});
+
+test('cinematic sink rejects cancellation during final frame and closes once',async()=>{
+ const scene={version:1,id:'scene',durationMs:120,layers:[{id:'card',kind:'surface',stage:2,startMs:0,durationMs:120}]};
+ const policy={surface:{glass:true,spatial:true,reducedMotion:false,intensity:1},particles:false,maxParticles:0,maxVertices:0,maxSculptureParts:0};
+ const camera={position:[0,0,5],target:[0,0,0],fov:45};
+ const film={version:1,id:'film',fps:25,shots:[{id:'shot',scene,ambient:{base:[0,0,0],lights:[],periodMs:8000,intensity:1,reducedMotion:false,active:true},cameraFrom:camera,cameraTo:camera,overlapMs:0}]};
+ const plan=compileCinematicSequence(film,policy,new Map(),new Set(['surface','ambient','camera']));
+ const controller=new AbortController();let frames=0,closed=0;
+ await assert.rejects(renderCinematicFrames(plan,{render:async()=>{if(++frames===3)controller.abort()},close:async()=>{closed++}},{signal:controller.signal,maxFrames:3}),/CINEMATIC_ABORTED/);
+ assert.equal(frames,3);assert.equal(closed,1);
 });
