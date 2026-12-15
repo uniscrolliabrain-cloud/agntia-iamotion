@@ -45,6 +45,8 @@ try{
  writeFileSync(join(consumer,'consume.mjs'),probe);
  const evidence=JSON.parse(run(process.execPath,['consume.mjs'],consumer));
  if(evidence.packageName!==pkg.name||evidence.version!==pkg.version)throw Error('CONSUMER_IDENTITY_MISMATCH');
+ const expected=['motion.behavior.compile','aesthetic.scene','aesthetic.sample','cinematic.sequence','cinematic.frame','composition.bind','composition.sample','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','motion.assets.read'].sort();
+ if(JSON.stringify(evidence.operations)!==JSON.stringify(expected)||JSON.stringify(Object.keys(evidence.contractDigests).sort())!==JSON.stringify(expected)||evidence.frameCount!==13||!/^[a-f0-9]{64}$/.test(evidence.frameStreamDigest))throw Error('CONSUMER_COVERAGE_INCOMPLETE');
  if(run('git',['rev-parse','HEAD'])!==revision||run('git',['status','--porcelain','--untracked-files=normal']))throw Error('SOURCE_CHANGED');
  stage=mkdtempSync(join(parent,'.iamotion-release-'));
  const consumerLock=readFileSync(join(consumer,'package-lock.json'));

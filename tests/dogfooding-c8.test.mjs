@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline, visualManifestId } from '../dist/index.js';
+import { createIAMotionCapabilityPackage, buildMotionPackageManifest, sampleBehaviorTimeline, visualManifestId, compileCinematicSequence, renderCinematicFrames } from '../dist/index.js';
 const ctx={tenantId:'tenant-a',actorId:'actor-a',idempotencyKey:'claim-a',signal:new AbortController().signal};
 const assetId='v_00000000-0000-4000-8000-000000000001';
 const asset={tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:1000};
@@ -80,4 +80,15 @@ test('manifest copies do not mutate subsequent factory contracts',()=>{
  first.capabilities.find(c=>c.id==='spatial.compile').inputs.resourceId.type='invalid';
  const second=buildMotionPackageManifest();
  assert.equal(second.capabilities.find(c=>c.id==='spatial.compile').inputs.resourceId.type,'string');
+});
+
+test('cinematic sink rejects cancellation during final frame and closes once',async()=>{
+ const scene={version:1,id:'scene',durationMs:120,layers:[{id:'card',kind:'surface',stage:2,startMs:0,durationMs:120}]};
+ const policy={surface:{glass:true,spatial:true,reducedMotion:false,intensity:1},particles:false,maxParticles:0,maxVertices:0,maxSculptureParts:0};
+ const camera={position:[0,0,5],target:[0,0,0],fov:45};
+ const film={version:1,id:'film',fps:25,shots:[{id:'shot',scene,ambient:{base:[0,0,0],lights:[],periodMs:8000,intensity:1,reducedMotion:false,active:true},cameraFrom:camera,cameraTo:camera,overlapMs:0}]};
+ const plan=compileCinematicSequence(film,policy,new Map(),new Set(['surface','ambient','camera']));
+ const controller=new AbortController();let frames=0,closed=0;
+ await assert.rejects(renderCinematicFrames(plan,{render:async()=>{if(++frames===3)controller.abort()},close:async()=>{closed++}},{signal:controller.signal,maxFrames:3}),/CINEMATIC_ABORTED/);
+ assert.equal(frames,3);assert.equal(closed,1);
 });
