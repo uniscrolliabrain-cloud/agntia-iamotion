@@ -53,7 +53,12 @@ function scenePolicy(raw:unknown,reduced:boolean){
 }
 function jsonOutput(value:unknown):unknown {
  // Preserve numeric geometry buffers as arrays at the JSON boundary.
- return JSON.parse(JSON.stringify(value,(_key,v)=>ArrayBuffer.isView(v)&&!(v instanceof DataView)?Array.from(v as unknown as ArrayLike<number>):v));
+ const json=JSON.stringify(value,(_key,v)=>{
+  if(typeof v==='number'&&!Number.isFinite(v))throw Error('IAMOTION_NON_FINITE_OUTPUT');
+  return ArrayBuffer.isView(v)&&!(v instanceof DataView)?Array.from(v as unknown as ArrayLike<number>):v;
+ });
+ if(typeof json!=='string'||new TextEncoder().encode(json).length>4*1024*1024)throw Error('IAMOTION_OUTPUT_BUDGET');
+ return JSON.parse(json);
 }
 export function createIAMotionCapabilityPackage(host:MotionPackageHost){
  const executors:Record<string,(raw:unknown,ctx:MotionExecutionContext)=>Promise<{output:unknown;outcome:'confirmed'}>>={
