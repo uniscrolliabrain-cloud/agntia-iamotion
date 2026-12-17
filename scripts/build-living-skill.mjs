@@ -5,9 +5,13 @@ import * as sdk from '../dist/index.js';
 const pkg=JSON.parse(await readFile('package.json','utf8'));
 const bundle=buildMotionKnowledge(pkg.version);
 for(const c of bundle.capabilities){
- if(isAbsolute(c.source)||relative(process.cwd(),resolve(c.source)).startsWith('..'))throw Error('INVALID_SOURCE '+c.id);
- await access(c.source);
- if(typeof sdk[c.symbol]!=='function')throw Error('MISSING_SDK_SYMBOL '+c.symbol);
+ // Composite sources are '+'-joined; every part must exist inside the repo.
+ for(const part of c.source.split('+')){
+  if(isAbsolute(part)||relative(process.cwd(),resolve(part)).startsWith('..'))throw Error('INVALID_SOURCE '+c.id+' '+part);
+  await access(part);
+ }
+ // Composite symbols are '/'-joined (e.g. surfaceTarget/sampleSurface/surfaceCss); every part must be a real export.
+ for(const part of c.symbol.split('/'))if(typeof sdk[part]!=='function')throw Error('MISSING_SDK_SYMBOL '+c.id+' '+part);
 }
 await mkdir('dist/knowledge',{recursive:true});
 await writeFile('dist/knowledge/capabilities.json',JSON.stringify(bundle.capabilities,null,2)+'\n');

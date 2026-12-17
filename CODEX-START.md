@@ -1,3 +1,7 @@
+<!-- HISTÓRICO (Ola 0): órdenes de campaña pasadas, conservadas como evidencia.
+     No son instrucciones vigentes. Canon actual: docs/README.md y
+     docs/CAPABILITY-ROADMAP.md. -->
+
 # Prioridad estética vinculante — 2026-11-28
 Leer [Agntia Aesthetic Engineering](knowledge/agntia-aesthetic/README.md) y todos sus documentos. Implementar sus motores y casos sobre el runtime existente. La estética actual es baseline, no techo; los efectos avanzados son capacidades selectivas. No sustituir la implementación por auditorías. La aceptación visual es independiente de tests.
 

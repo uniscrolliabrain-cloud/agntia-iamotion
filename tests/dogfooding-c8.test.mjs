@@ -11,16 +11,16 @@ const host={resolveAsset:async()=>asset,current:async()=>true,resolveVisual:asyn
 test('C8 manifest and executors match exactly and package version is stable',()=>{
  const p=createIAMotionCapabilityPackage(host);
  assert.deepEqual(p.manifest,buildMotionPackageManifest());
- assert.equal(p.manifest.version,'0.0.1-alpha.1');
- assert.equal(p.manifest.capabilities.length,13);
+ assert.equal(p.manifest.version,'0.0.1-alpha.4');
+ assert.equal(p.manifest.capabilities.length,45);
  assert.deepEqual(Object.keys(p.executors).sort(),p.manifest.capabilities.map(c=>c.id).sort());
 });
 test('compile real behavior, exact endpoint and reduced motion',async()=>{
  const p=createIAMotionCapabilityPackage(host);
  const r=await p.executors['motion.behavior.compile'](behavior,ctx);
- assert.equal(r.outcome,'confirmed');assert.equal(r.output.status,'proposed');
- assert.equal(sampleBehaviorTimeline(r.output,500)[0].value,0.3);
- assert.equal(sampleBehaviorTimeline(r.output,0,true)[0].value,0.3);
+ assert.equal(r.outcome,'confirmed');assert.equal(r.output.result.status,'proposed');
+ assert.equal(sampleBehaviorTimeline(r.output.result,500)[0].value,0.3);
+ assert.equal(sampleBehaviorTimeline(r.output.result,0,true)[0].value,0.3);
 });
 test('deny mismatched actor and revoked asset',async()=>{
  const p=createIAMotionCapabilityPackage({...host,resolveAsset:async()=>({...asset,actorId:'other'})});
@@ -31,8 +31,8 @@ test('deny mismatched actor and revoked asset',async()=>{
 test('host reduced motion cannot be overridden by client',async()=>{
  const p=createIAMotionCapabilityPackage(host);
  const result=await p.executors['spatial.sample']({...ref,timeMs:0},ctx);
- assert.equal(result.output[0].transform,'none');
- assert.equal(result.output[0].backdropBlurPx,0);
+ assert.equal(result.output.result[0].transform,'none');
+ assert.equal(result.output.result[0].backdropBlurPx,0);
  await assert.rejects(p.executors['spatial.sample']({...ref,timeMs:0,reducedMotion:false},ctx));
 });
 test('resource revision/tenant/capability mismatch, revocation and cancel fail closed',async()=>{
@@ -53,7 +53,7 @@ test('asset metadata read fails closed without host port',async()=>{
 test('optical CSS uses authorized layer and rejects caller policy',async()=>{
  const p=createIAMotionCapabilityPackage({...host,resolveVisual:async(c,id,r)=>({...await host.resolveVisual(c,id,r),specification:[{id:'card',depth:1,focus:1,relation:1,press:0,base:[1,1,1],ink:[0,0,0],backdrop:[1,1,1]}],policy:{glass:true,refraction:true,reducedMotion:false,intensity:1,maxGlassLayers:1},opticalLayerId:'card',opticalSupported:false})});
  const result=await p.executors['optical.css'](ref,ctx);
- assert.equal(result.output['--ag-optical-blur'],'0px');
+ assert.equal(result.output.result['--ag-optical-blur'],'0px');
  await assert.rejects(p.executors['optical.css']({...ref,opticalSupported:true},ctx));
 });
 
@@ -63,7 +63,7 @@ test('asset metadata uses verified manifest and revocation fails closed',async()
  const reader={readManifest:async()=>manifest,isAssetReadable:async()=>true};
  const p=createIAMotionCapabilityPackage({...host,assets:{authority:{authorize:async()=>true},reader:()=>reader}});
  const r=await p.executors['motion.assets.read']({snapshotId,binaryId},ctx);
- assert.equal(r.output.asset.binaryId,binaryId);assert.equal(r.output.revision,1);
+ assert.equal(r.output.result.asset.binaryId,binaryId);assert.equal(r.output.result.revision,1);
  let calls=0;const q=createIAMotionCapabilityPackage({...host,assets:{authority:{authorize:async()=>++calls===1},reader:()=>reader}});
  await assert.rejects(q.executors['motion.assets.read']({snapshotId,binaryId},ctx),/IAMOTION_ASSET_REVOKED/);
 });

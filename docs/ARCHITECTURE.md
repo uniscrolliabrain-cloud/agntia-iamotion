@@ -1,3 +1,8 @@
+<!-- HISTÓRICO / LEGACY (Ola 0): arquitectura de scaffold anterior, conservada
+     como evidencia. No describe el estado actual del código. Canon actual:
+     docs/README.md y docs/CAPABILITY-ROADMAP.md; principios de fases en el
+     README raíz. -->
+
 # Arquitectura canónica de Agntia IAMotion
 Dos dominios de igual importancia, fases independientes. Fase 1 activa, fase 2 exclusivamente documental. Setup sin conexiones ni despliegue.
 ## Árbol y ownership

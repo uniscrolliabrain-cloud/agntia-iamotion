@@ -84,6 +84,22 @@ export * from './sdk/capability-registry.js';
 
 export * from './sdk/motion-document.js';
 
+export * from './sdk/evidence.js';
+export * from './sdk/visual-specs.js';
 export * from './sdk/behavior-executor.js';
 
 export * from './sdk/capability-package.js';
+export * from './sdk/lifecycle-executors.js';
+export * from './sdk/engine-specs.js';
+export * from './sdk/engine-core.js';
+export * from './sdk/engine-behavior.js';
+export * from './sdk/engine-particles.js';
+export * from './sdk/engine-graphics.js';
+export * from './sdk/engine-materials-spatial.js';
+export * from './sdk/engine-assets-blender.js';
+export * from './sdk/filter-frame.js';
+export * from './sdk/filter-catalog-data.js';
+export * from './sdk/filter-contract.js';
+export * from './sdk/filter-kernel-core.js';
+export * from './sdk/filter-implementations.js';
+export * from './sdk/filter-executors.js';

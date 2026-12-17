@@ -11,6 +11,8 @@ No implementar la segunda fase anticipadamente. La experiencia real con activos,
 
 Estado: implementación de fase 1 integrada en main; certificación y pruebas pendientes de verificación.
 
+Canon documental de entrada: [docs/README.md](docs/README.md) (qué es canónico y qué es histórico) y [docs/CAPABILITY-ROADMAP.md](docs/CAPABILITY-ROADMAP.md) (lista cerrada de capacidades).
+
 
 ## Rama canónica y política de integración
 

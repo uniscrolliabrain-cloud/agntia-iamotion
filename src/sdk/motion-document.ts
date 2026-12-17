@@ -24,10 +24,16 @@ function validateIntervals(doc:MotionDocument){
  const ids=new Set<string>();
  for(const layer of layers){if(ids.has(layer.id)||layer.startMs+layer.durationMs>durationMs)throw Error('INVALID_AESTHETIC_INTERVAL');ids.add(layer.id);}
 }
-export function createMotionDocumentStore(input:unknown){
+export const MotionDocumentHistorySchema=z.strictObject({past:z.array(MotionDocumentSchema).max(64),future:z.array(MotionDocumentSchema).max(64)});
+export type MotionDocumentHistory=z.infer<typeof MotionDocumentHistorySchema>;
+export function createMotionDocumentStore(input:unknown,historyInput?:unknown){
  let current=MotionDocumentSchema.parse(input);
  validateIntervals(current);
- const past:MotionDocument[]=[],future:MotionDocument[]=[];
+ // Optional host-supplied history (Ola 3 motion.document.edit): the store
+ // stays in-memory and pure; persistence of document+history is the host's.
+ const history=historyInput===undefined?{past:[],future:[]}:MotionDocumentHistorySchema.parse(historyInput);
+ const past:MotionDocument[]=history.past.map(doc=>{validateIntervals(doc);return structuredClone(doc);});
+ const future:MotionDocument[]=history.future.map(doc=>{validateIntervals(doc);return structuredClone(doc);});
  const snapshot=()=>structuredClone(current);
  function commit(next:MotionDocument){validateIntervals(next);current=MotionDocumentSchema.parse({...next,revision:current.revision+1});return snapshot();}
  function guard(revision:number){if(revision!==current.revision)throw Error('STALE_MOTION_REVISION');}
@@ -52,6 +58,7 @@ export function createMotionDocumentStore(input:unknown){
  const next=MotionDocumentSchema.parse({...current,composition:command.composition});
  const old=snapshot();const result=commit(next);past.push(old);if(past.length>64)past.shift();future.length=0;return result;},
  undo(revision:number){guard(revision);const next=past.at(-1);if(!next)throw Error('NOTHING_TO_UNDO');const old=snapshot();const result=commit(next);past.pop();future.push(old);return result;},
- redo(revision:number){guard(revision);const next=future.at(-1);if(!next)throw Error('NOTHING_TO_REDO');const old=snapshot();const result=commit(next);future.pop();past.push(old);return result;}
+ redo(revision:number){guard(revision);const next=future.at(-1);if(!next)throw Error('NOTHING_TO_REDO');const old=snapshot();const result=commit(next);future.pop();past.push(old);return result;},
+ history():MotionDocumentHistory{return structuredClone({past,future});}
  };
 }
