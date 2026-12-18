@@ -1,3 +1,13 @@
+# VISIÓN FUNDACIONAL: LA INTERFAZ ES LA PELÍCULA — COMPUTACIÓN ESPACIAL VIVA
+
+**VISIÓN ESTRATÉGICA FUNDACIONAL — NO PERDER. IMPLEMENTACIÓN DIFERIDA.**
+
+La interfaz es la película: motor gráfico y dirección artística IA, efectos precompilados, navegación espacial continua, partitura multisensorial, transparencia ambiental mediante cámara opcional y modo Espacial en móvil, escritorio y XR. Preservar UX profesional y certificar la factoría antes de activar esta visión.
+
+## [LEER EL MANIFIESTO ESPACIAL COMPLETO](docs/02-sensory-intelligence/MANIFIESTO-ESPACIAL.md)
+
+---
+
 # Agntia IAMotion
 
 Motor de identidad visual dinámica para AgntiaPro. Hono, pnpm, TypeScript. LLM propone, sistema dispone.
