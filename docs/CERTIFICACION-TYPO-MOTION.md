@@ -116,7 +116,7 @@ Arnés externo (`/tmp/consumer/harness.ts`), 6 escenas simultáneas, contenido s
 | 127/escena | 768 | 29.4 ms | 54 | 16.7 | 16.7 | **49.9** | 1 | 0 | 3.9 ms |
 | 40/escena reducido | 246 | 13.3 ms | 54 | 16.7 | 16.8 | 16.8 | 0 | 0 | 0.9 ms |
 | 40/escena familia `tree` | 246 | 12.2 ms | 54 | 16.7 | 16.7 | 16.8 | 0 | 0 | 0.9 ms |
-| 128/escena | 774 | — | — | — | — | — | — | — | **`Uncaught ZodError`** (129 slots > límite 128) |
+| 128/escena | 774 | — | — | — | — | — | — | — | — | **`Uncaught ZodError`** (129 slots > límite 128) |
 
 Reversibilidad ornamental medida con asentamiento (5 rAF) y lectura de propiedades en línea: llegar al 50 % del scroll **desde arriba** y **desde abajo** produce valores **idénticos** (`down == up == "0.25|8px"`), y la relectura en la misma posición es estable. La no-reversibilidad aparente de la traza bruta inicial era un artefacto del arnés (muestreo antes de asentar), no un defecto del motor. Con `prefers-reduced-motion: reduce`: `transform: none`, trazado simétrico idéntico.
 
