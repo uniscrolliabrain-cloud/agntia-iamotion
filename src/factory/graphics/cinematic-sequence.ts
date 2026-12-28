@@ -43,5 +43,5 @@ export async function renderCinematicFrames(plan:CinematicPlan,sink:CinematicFra
  const count=Math.ceil(plan.durationMs*plan.spec.fps/1000);
  if(!Number.isSafeInteger(options.maxFrames)||options.maxFrames<1||count>options.maxFrames||count>18000)throw Error('CINEMATIC_FRAME_BUDGET');
  let rendered=0;
- try{for(let i=0;i<count;i++){if(options.signal?.aborted)throw Error('CINEMATIC_ABORTED');await sink.render(sampleCinematicFrame(plan,i));rendered++;}return {rendered,fps:plan.spec.fps};}finally{await sink.close();}
+ try{for(let i=0;i<count;i++){if(options.signal?.aborted)throw Error('CINEMATIC_ABORTED');await sink.render(sampleCinematicFrame(plan,i));if(options.signal?.aborted)throw Error('CINEMATIC_ABORTED');rendered++;}return {rendered,fps:plan.spec.fps};}finally{await sink.close();}
 }
