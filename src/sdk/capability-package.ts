@@ -8,9 +8,14 @@ import { resolveOpticalLayers, opticalCss } from '../factory/materials/optical-l
 import { bindCompositionBehaviors, sampleCompositionFrame } from '../factory/graphics/behavior-tracks.js';
 import { readVisualAsset, type VisualManifestReader } from './visual-library.js';
 import type { HostAuthority } from '../integration/host.js';
+import { jsonOutput } from './output.js';
+import {
+ createMotionStatusExecutor, createMotionProposalExecutor, createMotionRenderExecutor, createMotionJobsExecutor,
+ type MotionProposalPort, type MotionRenderPort, type MotionJobsPort,
+} from './workflow-executors.js';
 
 export const MOTION_PACKAGE_VERSION = '0.0.1-alpha.1';
-const visualIds = ['aesthetic.scene','aesthetic.sample','cinematic.sequence','cinematic.frame','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','composition.bind','composition.sample'] as const;
+export const visualIds = ['aesthetic.scene','aesthetic.sample','cinematic.sequence','cinematic.frame','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','composition.bind','composition.sample'] as const;
 export type MotionVisualCapability = typeof visualIds[number];
 const Ref = z.strictObject({resourceId:z.string().min(1).max(200),revision:z.string().min(1).max(200)});
 const Time = Ref.extend({timeMs:z.number().finite().min(0).max(300000)});
@@ -27,11 +32,20 @@ export interface MotionVisualResource {
 export interface MotionPackageHost extends MotionBehaviorHost {
  resolveVisual(ctx:MotionExecutionContext,id:MotionVisualCapability,ref:ResourceRef):Promise<MotionVisualResource|undefined>;
  currentVisual(ctx:MotionExecutionContext,resource:MotionVisualResource):Promise<boolean>;
- assets?: {authority:HostAuthority; reader(ctx:MotionExecutionContext):VisualManifestReader};
+   assets?: {authority:HostAuthority; reader(ctx:MotionExecutionContext):VisualManifestReader};
+  proposal?: MotionProposalPort;
+  render?: MotionRenderPort;
+  jobs?: MotionJobsPort;
 }
 const Identity = z.strictObject({tenantId:z.string().min(1),actorId:z.string().min(1),resourceId:z.string().min(1).max(200),revision:z.string().min(1).max(200),capabilityId:z.enum(visualIds)});
+function sideEffectsFor(id:string){
+ if(id==='motion.assets.read')return [{kind:'read' as const,target:'visual-manifest',reversible:true}];
+ if(id==='motion.jobs.read')return [{kind:'read' as const,target:'render-job',reversible:true}];
+ if(id==='motion.render.request')return [{kind:'write' as const,target:'render-job-queue',reversible:false}];
+ return [];
+}
 function contract(id:string,name:string,description:string,inputs:Record<string,unknown>,outputs:Record<string,unknown>){
- return {id,version:'1.0.0',name,description,kind:'tool' as const,inputs,outputs,preconditions:['Host resolves actor-authorized current resource revision; kernel grants execution.'],sideEffects:id==='motion.assets.read'?[{kind:'read' as const,target:'visual-manifest',reversible:true}]:[],permissions:[],risk:'low' as const,cost:{},idempotency:'idempotent' as const,retryable:false,compensatable:false,requiresApproval:false,tags:['iamotion','child-repository']};
+ return {id,version:'1.0.0',name,description,kind:'tool' as const,inputs,outputs,preconditions:['Host resolves actor-authorized current resource revision; kernel grants execution.'],sideEffects:sideEffectsFor(id),permissions:[],risk:'low' as const,cost:{},idempotency:'idempotent' as const,retryable:false,compensatable:false,requiresApproval:false,tags:['iamotion','child-repository']};
 }
 const refInputs={resourceId:{type:'string',required:true},revision:{type:'string',required:true}};
 const timeInputs={...refInputs,timeMs:{type:'number',required:true,min:0,max:300000}};
@@ -51,6 +65,11 @@ const rows = [
  ['composition.bind','Bind composition behavior','Compile and bind host-authorized behavior and composition.',refInputs,{binding:{type:'object'}}],
  ['composition.sample','Sample composition frame','Recompile authorized binding and sample frame.',frameInputs,{frame:{type:'object'}}],
  ['motion.assets.read','Read visual asset metadata','Resolve approved metadata from a versioned manifest; no binary delivery.',{snapshotId:{type:'string',required:true},binaryId:{type:'string',required:true}},{asset:{type:'object'}}],
+ ['motion.status','Motion status','Report package version, static integration flags and bound host ports; no network or activation.',{},{status:{type:'object'}}],
+ ['motion.spec.propose','Propose motion spec','Draft a MotionSpec v1 from a host-authorised scoped brief; proposal only, never persisted.',{query:{type:'string',required:true},promptVersion:{type:'integer',required:true,enum:[1]}},{draft:{type:'object',status:'proposal_only'}}],
+ ['motion.preview.request','Request visual preview','Compile an authorised visual resource and sample bounded preview frames; no binary render.',{capabilityId:{type:'string',required:true},resourceId:{type:'string',required:true},revision:{type:'string',required:true},samples:{type:'array',required:true,min:1,max:64}},{samples:{type:'array'}}],
+ ['motion.render.request','Request render job','Validate a versioned export spec against host renderer policy and dispatch to the host render port; no local render.',{spec:{type:'object',required:true}},{jobId:{type:'string'},status:{type:'string',value:'requested'}}],
+ ['motion.jobs.read','Read render job','Read a render job record from the host job port; read only.',{jobId:{type:'string',required:true}},{job:{type:'object'}}],
 ] as const;
 export function buildMotionPackageManifest(){
  return {packageName:'@agntia/motion',version:MOTION_PACKAGE_VERSION,contractVersion:1 as const,origin:'agntia-iamotion',capabilities:rows.map(([id,name,description,inputs,outputs])=>contract(id,name,description,structuredClone(inputs),structuredClone(outputs)))};
@@ -64,18 +83,24 @@ function scenePolicy(raw:unknown,reduced:boolean){
  const obj=z.record(z.string(),z.unknown()).parse(raw);
  return {...obj,surface:withReducedMotion(obj.surface,reduced)};
 }
-function jsonOutput(value:unknown):unknown {
- // Preserve numeric geometry buffers as arrays at the JSON boundary.
- const json=JSON.stringify(value,(_key,v)=>{
-  if(typeof v==='number'&&!Number.isFinite(v))throw Error('IAMOTION_NON_FINITE_OUTPUT');
-  return ArrayBuffer.isView(v)&&!(v instanceof DataView)?Array.from(v as unknown as ArrayLike<number>):v;
- });
- if(typeof json!=='string'||new TextEncoder().encode(json).length>4*1024*1024)throw Error('IAMOTION_OUTPUT_BUDGET');
- return JSON.parse(json);
-}
+const previewIds = ['aesthetic.sample','cinematic.frame','spatial.sample','spatial.gradient','composition.sample'] as const;
+const PreviewSample = z.union([
+ z.strictObject({timeMs:z.number().finite().min(0).max(300000)}),
+ z.strictObject({frame:z.number().int().min(0).max(18000)}),
+]);
+const PreviewInput = z.strictObject({
+ capabilityId:z.enum(previewIds), resourceId:z.string().min(1).max(200), revision:z.string().min(1).max(200),
+ samples:z.array(PreviewSample).min(1).max(64),
+});
+type ExecutorResult = {output:unknown;outcome:'confirmed'|'accepted';externalRef?:string};
 export function createIAMotionCapabilityPackage(host:MotionPackageHost){
- const executors:Record<string,(raw:unknown,ctx:MotionExecutionContext)=>Promise<{output:unknown;outcome:'confirmed'}>>={
-  [MOTION_BEHAVIOR_COMPILE]:createMotionBehaviorExecutor(host)
+ const capabilityIds = rows.map(row=>row[0]);
+ const executors:Record<string,(raw:unknown,ctx:MotionExecutionContext)=>Promise<ExecutorResult>>={
+  [MOTION_BEHAVIOR_COMPILE]:createMotionBehaviorExecutor(host),
+  'motion.status':createMotionStatusExecutor(host,{version:MOTION_PACKAGE_VERSION,capabilities:capabilityIds}),
+  'motion.spec.propose':createMotionProposalExecutor(host),
+  'motion.render.request':createMotionRenderExecutor(host),
+  'motion.jobs.read':createMotionJobsExecutor(host),
  };
  for(const id of visualIds) executors[id]=async(raw,ctx)=>{
   ctx.signal.throwIfAborted();
@@ -138,6 +163,50 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   if(!await reader.isAssetReadable({tenantId:ctx.tenantId,binaryId:input.binaryId})||!await host.assets.authority.authorize(identity,'motion.assets.read'))throw Error('IAMOTION_ASSET_REVOKED');
   ctx.signal.throwIfAborted();
   return {outcome:'confirmed',output:result};
+ };
+ executors['motion.preview.request']=async(raw,ctx)=>{
+  ctx.signal.throwIfAborted();
+  if(!ctx.tenantId?.trim()||!ctx.actorId?.trim()||!ctx.idempotencyKey?.trim())throw Error('IAMOTION_PRINCIPAL_REQUIRED');
+  const input=PreviewInput.parse(raw);
+  const id=input.capabilityId, ref={resourceId:input.resourceId,revision:input.revision};
+  const source=await host.resolveVisual(ctx,id,ref);
+  if(!source)throw Error('IAMOTION_RESOURCE_DENIED');
+  const resource=structuredClone(source);
+  const identity=Identity.parse({tenantId:resource.tenantId,actorId:resource.actorId,resourceId:resource.resourceId,revision:resource.revision,capabilityId:resource.capabilityId});
+  if(identity.tenantId!==ctx.tenantId||identity.actorId!==ctx.actorId||identity.resourceId!==ref.resourceId||identity.revision!==ref.revision||identity.capabilityId!==id||typeof resource.reducedMotion!=='boolean')throw Error('IAMOTION_RESOURCE_DENIED');
+  if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_DENIED');
+  ctx.signal.throwIfAborted();
+  const timeBased=id==='aesthetic.sample'||id==='spatial.sample'||id==='spatial.gradient';
+  for(const sample of input.samples)if(timeBased?!('timeMs' in sample):!('frame' in sample))throw Error('IAMOTION_PREVIEW_SAMPLE_INVALID');
+  let dependency:MotionAuthorizedAsset|undefined;
+  let frames:unknown[];
+  if(id==='aesthetic.sample'){
+   const plan=compileAestheticScene(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features);
+   frames=input.samples.map(sample=>{const timeMs=(sample as {timeMs:number}).timeMs;return {timeMs,value:sampleAestheticScene(plan,timeMs)};});
+  }else if(id==='cinematic.frame'){
+   const plan=compileCinematicSequence(resource.specification,scenePolicy(resource.policy,resource.reducedMotion),resource.lockedText,resource.features);
+   frames=input.samples.map(sample=>{const frame=(sample as {frame:number}).frame;return {frame,value:sampleCinematicFrame(plan,frame)};});
+  }else if(id==='spatial.sample'){
+   const spec=withReducedMotion(resource.specification,resource.reducedMotion);
+   frames=input.samples.map(sample=>{const timeMs=(sample as {timeMs:number}).timeMs;return {timeMs,value:sampleSpatialChoreography(spec,timeMs)};});
+  }else if(id==='spatial.gradient'){
+   const spec=withReducedMotion(resource.specification,resource.reducedMotion);
+   frames=input.samples.map(sample=>{const timeMs=(sample as {timeMs:number}).timeMs;return {timeMs,value:sampleLivingGradient(spec,timeMs)};});
+  }else{
+   const c=resource.composition;
+   if(!c||!(c.targets instanceof Map))throw Error('IAMOTION_COMPOSITION_POLICY_INVALID');
+   const compiled=await compileAuthorizedBehavior(host,{assetId:c.assetId,specification:c.behaviorSpecification},ctx);
+   dependency=compiled.asset;
+   const binding=bindCompositionBehaviors(resource.specification,c.compositionId,compiled.timeline,c.targets);
+   if(!binding.ok)throw Error('IAMOTION_COMPOSITION_REJECTED');
+   frames=input.samples.map(sample=>{const frame=(sample as {frame:number}).frame;return {frame,value:sampleCompositionFrame(binding,frame,resource.reducedMotion)};});
+  }
+  ctx.signal.throwIfAborted();
+  if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_REVOKED');
+  ctx.signal.throwIfAborted();
+  if(dependency&&!await host.current(ctx,structuredClone(dependency)))throw Error('IAMOTION_ASSET_REVOKED');
+  ctx.signal.throwIfAborted();
+  return {outcome:'confirmed',output:jsonOutput({schemaVersion:1,capabilityId:id,resourceId:ref.resourceId,revision:ref.revision,reducedMotion:resource.reducedMotion,samples:frames})};
  };
  return {manifest:buildMotionPackageManifest(),executors};
 }

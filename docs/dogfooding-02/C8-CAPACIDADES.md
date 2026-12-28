@@ -1,0 +1,41 @@
+# IAMotion C8 — capacidades completadas (2026-12-28)
+
+Paquete `@agntia/motion` `0.0.1-alpha.1`, origen `agntia-iamotion`, fase 1. Sin instalación en agente, sin proveedores y sin producción.
+
+## Qué se completó
+
+1. Se incorporaron al árbol de trabajo los cinco commits ya verificados del candidato C8 (PR #5, `aec591c8`): revalidación del asset dependiente en composición, revocación durante la comprobación final, cancelación en el último fotograma, consumidor con las 13 operaciones y workflow de candidato privado.
+2. Se implementaron las cinco capacidades declaradas en `src/contracts.ts` que aún no tenían operación C8:
+   - `motion.status`: estado local honesto (`integration` estático en `false`, puertos ligados).
+   - `motion.spec.propose`: borrador `MotionSpec` v1 validado con ámbito autorizado; `proposal_only`, sin persistencia.
+   - `motion.preview.request`: compila un recurso visual autorizado y muestra de 1 a 64 tiempos o fotogramas; sin binario.
+   - `motion.render.request`: valida un `ExportSpec` contra la política del renderer del host y despacha al puerto de render; salida `accepted` con `externalRef`, sin render local.
+   - `motion.jobs.read`: lectura estricta de un registro de trabajo del host.
+3. Se añadió `createGrantedMotionHost(config, ports?)`: host de despliegue con concesiones explícitas por tenant, actor, capacidad, recurso y revisión para todas las operaciones visuales y de comportamiento; falla cerrado sin concesión.
+4. Se alineó `capabilityRegistry` (living skill) con el manifiesto C8: 19 registros = 18 operaciones C8 + `aesthetic.session` (ciclo de vida SDK). Cada registro apunta a un archivo existente y a un símbolo exportado.
+
+## Manifiesto resultante (18 operaciones C8)
+
+`motion.status`, `motion.assets.read`, `motion.behavior.compile`, `aesthetic.scene`, `aesthetic.sample`, `cinematic.sequence`, `cinematic.frame`, `spatial.compile`, `spatial.sample`, `spatial.gradient`, `optical.resolve`, `optical.css`, `composition.bind`, `composition.sample`, `motion.spec.propose`, `motion.preview.request`, `motion.render.request`, `motion.jobs.read`.
+
+Efectos declarados: `motion.assets.read` y `motion.jobs.read` son lectura; `motion.render.request` es escritura en `render-job-queue` (requiere clave de claim en el runner del padre). El resto son operaciones puras.
+
+## Evidencia ejecutada en local
+
+- `npx tsc -p tsconfig.json`: exit 0.
+- `node --test --test-isolation=none tests/*.test.mjs tests/contracts/*.test.mjs tests/integration/*.test.mjs`: 143 pruebas, 143 pasan, 0 fallan.
+- `node scripts/build-living-skill.mjs`: 19 capacidades generadas; todos los símbolos existen en `dist/index.js`.
+- Consumidor aislado con `dist` real y host sintético (`scripts/consume-parent.mjs` copiado a un consumidor temporal): 18 operaciones, `manifestDigest` `e1d5b8f5dbf567a3c9c41c369e547191dde8e0744fdf600864ad85e0fca9e5d0`, 13 fotogramas cinematográficos, mismas salidas en dos llamadas.
+
+No ejecutado en esta sesión: `pnpm pack:parent` (exige árbol Git limpio e instalación con pnpm/npm), CI remota de GitHub, integración real en el padre, host real y render real. El puerto de render y el de trabajos son contratos; sin backend del host fallan cerrado.
+
+## Handoff al padre (agente)
+
+- El tarball `vendor/dogfooding-02/agntia-motion-0.0.1-alpha.1.tgz` debe reconstruirse y volver a fijarse: cambian el manifiesto y el digest del artefacto. El `manifestDigest` de referencia es `e1d5b8f5dbf567a3c9c41c369e547191dde8e0744fdf600864ad85e0fca9e5d0`; el padre debe validarlo con `validateCapabilityPackage` antes de fijarlo.
+- La versión se mantiene en `0.0.1-alpha.1` para conservar el enrutado del padre a `installFinalChildPackage`. El cargador C8 instala todas las capacidades declaradas por el manifiesto; la prueba `tests/capacidades/dogfooding-final-packages.test.ts` del padre espera 13 para `@agntia/motion` y debe actualizarse a 18 al revendorizar.
+- `createIAMotionCapabilityPackage(host)` conserva firma y tipos. El host por defecto del padre (`configuredMotionHost`) solo liga el resolvedor de assets de comportamiento; los puertos visual, proposal, render y jobs quedan sin ligar y esas operaciones fallan cerrado. Para habilitarlas, el padre puede inyectar `ports.motion` (por ejemplo con `createGrantedMotionHost`) o ampliar su host configurado. No hace falta cambiar el cargador ni el adaptador de paquete.
+- `motion.render.request` tiene efecto de escritura: el `packageExecutorTool` genérico exige claim con clave; el ejecutor usa `ctx.idempotencyKey` como clave del despacho.
+
+## Rollback
+
+Revertir los commits de esta tanda o `git checkout <base> -- src/sdk src/factory/renderers/export-spec.ts src/index.ts tests scripts docs/dogfooding-02`. El tarball anterior en el padre sigue siendo válido mientras no se revendorice.

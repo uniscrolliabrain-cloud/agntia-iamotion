@@ -6,13 +6,13 @@ const VisualId = z.string().regex(/^v_[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[
 export const MotionBehaviorCompileInputSchema = z.strictObject({
  assetId: VisualId, specification: z.unknown(),
 });
-const Asset = z.strictObject({
+export const MotionAuthorizedAssetSchema = z.strictObject({
  tenantId:z.string().min(1), actorId:z.string().min(1), visualId:VisualId,
  revision:z.string().min(1).max(200), partIds:z.array(z.string().min(1).max(192)).max(1024),
  properties:z.array(z.enum(['translateX','translateY','translateZ','rotateX','rotateY','rotateZ','scale','opacity'])).min(1).max(8),
  maxDurationMs:z.number().int().min(100).max(60000),
 });
-export type MotionAuthorizedAsset = z.infer<typeof Asset>;
+export type MotionAuthorizedAsset = z.infer<typeof MotionAuthorizedAssetSchema>;
 export interface MotionExecutionContext {
  tenantId:string; actorId:string; idempotencyKey:string; signal:AbortSignal;
 }
@@ -29,7 +29,7 @@ export async function compileAuthorizedBehavior(host:MotionBehaviorHost, raw:unk
   const input=MotionBehaviorCompileInputSchema.parse(raw);
   const resolved=await host.resolveAsset(ctx,input.assetId);
   if(!resolved)throw Error('IAMOTION_ASSET_DENIED');
-  const asset=Asset.parse(resolved);
+  const asset=MotionAuthorizedAssetSchema.parse(resolved);
   if(asset.tenantId!==ctx.tenantId||asset.actorId!==ctx.actorId||asset.visualId!==input.assetId) throw Error('IAMOTION_ASSET_DENIED');
   if(new Set(asset.partIds).size!==asset.partIds.length||new Set(asset.properties).size!==asset.properties.length) throw Error('IAMOTION_ASSET_POLICY_INVALID');
   if(!await host.current(ctx,structuredClone(asset))) throw Error('IAMOTION_ASSET_DENIED');

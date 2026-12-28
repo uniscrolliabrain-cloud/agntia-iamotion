@@ -27,6 +27,8 @@ export const ExportSpecSchema = z.discriminatedUnion('format', [
   z.strictObject({ ...video, format: z.literal('mp4'), alpha: z.literal(false) }),
 ]);
 
+export type ExportSpec = z.infer<typeof ExportSpecSchema>;
+
 export interface ExportCapabilities {
   renderer: string;
   formats: ReadonlySet<ExportFormat>;

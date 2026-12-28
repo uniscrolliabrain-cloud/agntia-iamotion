@@ -13,6 +13,12 @@ export const capabilityRegistry:Capability[]=[
  ['composition.sample','Composition frame','Sample composition frame','src/factory/graphics/behavior-tracks.ts','sampleCompositionFrame'],
  ['optical.resolve','Optical layers','Resolve optical layer policies','src/factory/materials/optical-layer.ts','resolveOpticalLayers'],
  ['optical.css','Optical CSS','Translate optical pose to CSS','src/factory/materials/optical-layer.ts','opticalCss'],
- ['aesthetic.session','Aesthetic session','Load, seek and dispose through a host adapter','src/sdk/aesthetic-session.ts','createAestheticSession']
+ ['aesthetic.session','Aesthetic session','Load, seek and dispose through a host adapter; SDK lifecycle, not a C8 operation','src/sdk/aesthetic-session.ts','createAestheticSession'],
+ ['motion.assets.read','Visual asset metadata','Resolve approved metadata from a versioned manifest with host authority; no binary delivery','src/sdk/visual-library.ts','readVisualAsset'],
+ ['motion.status','Motion status','Report package version, static integration flags and bound host ports; no network or activation','src/sdk/workflow-executors.ts','createMotionStatusExecutor'],
+ ['motion.spec.propose','Motion spec proposal','Draft a MotionSpec v1 from a host-authorised scoped brief; proposal only, never persisted','src/sdk/workflow-executors.ts','createMotionProposalExecutor'],
+ ['motion.preview.request','Visual preview request','Compile an authorised visual resource and sample bounded preview frames; no binary render','src/sdk/capability-package.ts','createIAMotionCapabilityPackage'],
+ ['motion.render.request','Render job request','Validate a versioned export spec against host renderer policy and dispatch to the host render port; no local render','src/sdk/workflow-executors.ts','createMotionRenderExecutor'],
+ ['motion.jobs.read','Render job reader','Read a render job record from the host job port; read only','src/sdk/workflow-executors.ts','createMotionJobsExecutor']
 ].map(([id,title,description,source,symbol])=>({...common,id,title,description,source,symbol,environments:[...common.environments],requires:[],evidence:[],uxConstraints:[...common.uxConstraints]}));
 export function buildMotionKnowledge(packageVersion:string,host?:unknown){return compileLivingSkill(capabilityRegistry,packageVersion,host);}

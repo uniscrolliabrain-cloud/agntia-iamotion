@@ -12,7 +12,7 @@ test('C8 manifest and executors match exactly and package version is stable',()=
  const p=createIAMotionCapabilityPackage(host);
  assert.deepEqual(p.manifest,buildMotionPackageManifest());
  assert.equal(p.manifest.version,'0.0.1-alpha.1');
- assert.equal(p.manifest.capabilities.length,13);
+ assert.equal(p.manifest.capabilities.length,18);
  assert.deepEqual(Object.keys(p.executors).sort(),p.manifest.capabilities.map(c=>c.id).sort());
 });
 test('compile real behavior, exact endpoint and reduced motion',async()=>{

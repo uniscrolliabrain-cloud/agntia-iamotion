@@ -87,3 +87,9 @@ export * from './sdk/motion-document.js';
 export * from './sdk/behavior-executor.js';
 
 export * from './sdk/capability-package.js';
+
+export * from './sdk/workflow-executors.js';
+
+export * from './sdk/granted-host.js';
+
+export * from './sdk/output.js';

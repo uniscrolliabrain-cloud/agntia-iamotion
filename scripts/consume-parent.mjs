@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {createIAMotionCapabilityPackage,buildMotionPackageManifest,sampleBehaviorTimeline,buildMotionKnowledge,visualManifestId,compileCinematicSequence,renderCinematicFrames} from '@agntia/motion';
+import {createIAMotionCapabilityPackage,buildMotionPackageManifest,sampleBehaviorTimeline,buildMotionKnowledge,visualManifestId,compileCinematicSequence,renderCinematicFrames,ScopedLexicalIndex} from '@agntia/motion';
 // Same canonical JSON as parent storage.ts; parent must still parse/validate before pinning.
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,canonical(x)])):v;
 const digest=v=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
@@ -20,9 +20,16 @@ const optical=[{id:'card',depth:1,focus:1,relation:1,press:0,base:[1,1,1],ink:[0
 const opticalPolicy={glass:true,refraction:true,reducedMotion:false,intensity:1,maxGlassLayers:1};
 const binaryId='b'.repeat(64),assetManifest={schemaVersion:1,tenantId:ctx.tenantId,revision:1,assets:[{binaryId,mime:'image/png',bytes:100,rights:'approved'}]};
 const snapshotId=await visualManifestId(assetManifest);
+const ragCard={id:'rag:fixture',scope:'fixture',visualId:'fixture',locale:'es',basis:'source-spec',title:'Fixtures',text:'fixture motion',conflicting:false,evidenceIds:['fixture:spec']};
+const briefAccess={scope:'fixture',authorizedScopes:new Set(['fixture']),locale:'es',approvedAssetsByVisualId:new Map(),characterBudget:300};
+const proposalProvider={mode:'mock',modelId:'fixture',async generate(){return JSON.stringify({spec:{schemaVersion:1,title:'Fixture',behavior:'float',assetIds:[],output:'svg',durationMs:500},referenceIds:[ragCard.id]});}};
+const exportSpec={schemaVersion:1,renderer:'fixture-renderer',sourceRevision:1,colorSpace:'srgb',byteBudget:100000,format:'svg',width:100,height:100,alpha:false,fallback:'png'};
 const host={
  resolveAsset:async()=>({tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:500}),
  current:async()=>true,
+ proposal:{resolve:async()=>({index:new ScopedLexicalIndex([ragCard]),access:briefAccess,provider:proposalProvider,config:{mode:'mock',modelId:'fixture',timeoutMs:1000,maxInputCharacters:4000,maxOutputCharacters:2000,repairOnce:false}})},
+ render:{inspect:async()=>({capabilities:{renderer:'fixture-renderer',formats:new Set(['svg','png']),alphaFormats:new Set([]),sanitizedSvg:true,maxPixels:1000000,maxBytes:1000000,maxFrames:100},currentRevision:1}),dispatch:async()=>({jobId:'job-fixture-1'})},
+ jobs:{read:async(c,id)=>({jobId:id,status:'queued'})},
  resolveVisual:async(c,id,r)=>({...r,tenantId:c.tenantId,actorId:c.actorId,capabilityId:id,specification:id.startsWith('cinematic.')?film:id.startsWith('composition.')?project:id==='spatial.gradient'?gradient:id.startsWith('spatial.')?spatial:id.startsWith('optical.')?optical:specification,policy:id.startsWith('optical.')?opticalPolicy:policy,lockedText:new Map(),features:new Set(['surface','ambient','camera']),reducedMotion:true,composition:{compositionId:'root',assetId,behaviorSpecification:behaviorInput.specification,targets:new Map([['visual','card']])},opticalLayerId:'card',opticalSupported:false}),
  assets:{authority:{authorize:async()=>true},reader:()=>({readManifest:async()=>assetManifest,isAssetReadable:async()=>true})},
  currentVisual:async()=>true
@@ -39,16 +46,21 @@ assert.equal(behavior.outcome,'confirmed');assert.equal(sampleBehaviorTimeline(b
 const denied=createIAMotionCapabilityPackage({...host,currentVisual:async()=>false});
 await assert.rejects(denied.executors['aesthetic.scene'](ref,ctx),/IAMOTION_RESOURCE_DENIED/);
 const results={'aesthetic.scene':scene,'aesthetic.sample':sample,'motion.behavior.compile':behavior};
-for(const id of ['cinematic.sequence','cinematic.frame','composition.bind','composition.sample','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','motion.assets.read']){
- const input=id==='motion.assets.read'?{snapshotId,binaryId}:id.endsWith('.frame')||id==='composition.sample'?{...ref,frame:1}:id==='spatial.sample'||id==='spatial.gradient'?{...ref,timeMs:100}:ref;
+for(const id of ['cinematic.sequence','cinematic.frame','composition.bind','composition.sample','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','motion.assets.read','motion.status','motion.spec.propose','motion.preview.request','motion.render.request','motion.jobs.read']){
+ const input=id==='motion.assets.read'?{snapshotId,binaryId}:id==='motion.status'?{}:id==='motion.spec.propose'?{query:'fixture',promptVersion:1}:id==='motion.preview.request'?{capabilityId:'aesthetic.sample',...ref,samples:[{timeMs:100}]}:id==='motion.render.request'?{spec:exportSpec}:id==='motion.jobs.read'?{jobId:'job-fixture-1'}:id.endsWith('.frame')||id==='composition.sample'?{...ref,frame:1}:id==='spatial.sample'||id==='spatial.gradient'?{...ref,timeMs:100}:ref;
  const a=await pkg.executors[id](input,ctx),b=await pkg.executors[id](input,ctx);
- assert.equal(a.outcome,'confirmed');assert.deepEqual(a,b);results[id]=a;
+ assert.equal(a.outcome,id==='motion.render.request'?'accepted':'confirmed');assert.deepEqual(a,b);results[id]=a;
 }
 assert.equal(results['composition.sample'].output.properties[0].value,0.3);
 assert.equal(results['composition.bind'].output.tracks.length,1);
 assert.equal(results['cinematic.frame'].output.shots[0].id,'shot');
 assert.equal(results['optical.css'].output['--ag-optical-blur'],'0px');
 assert.equal(results['motion.assets.read'].output.asset.binaryId,binaryId);
+assert.equal(results['motion.status'].output.localOnly,true);
+assert.equal(results['motion.spec.propose'].output.status,'proposal_only');
+assert.equal(results['motion.preview.request'].output.samples[0].value[0].id,'card');
+assert.equal(results['motion.render.request'].externalRef,'job-fixture-1');
+assert.equal(results['motion.jobs.read'].output.status,'queued');
 assert.deepEqual(Object.keys(results).sort(),manifest.capabilities.map(c=>c.id).sort());
 const plan=compileCinematicSequence(film,policy,new Map(),new Set(['surface','ambient','camera']));
 const frames=[];let closed=0;
