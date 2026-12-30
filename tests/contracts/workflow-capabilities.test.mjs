@@ -42,7 +42,7 @@ const renderCapabilities = { renderer: 'fixture-renderer', formats: new Set(['sv
 
 test('workflow operations are exported, contracts are honest and status reports bound ports', async () => {
   const pkg = createIAMotionCapabilityPackage(baseHost);
-  assert.equal(pkg.manifest.capabilities.length, 18);
+  assert.equal(pkg.manifest.capabilities.length, 21);
   assert.deepEqual(Object.keys(pkg.executors).sort(), pkg.manifest.capabilities.map((c) => c.id).sort());
   assert.deepEqual(pkg.manifest.capabilities.find((c) => c.id === 'motion.render.request').sideEffects,
     [{ kind: 'write', target: 'render-job-queue', reversible: false }]);
@@ -181,6 +181,6 @@ test('living skill registry matches the C8 manifest and every source symbol exis
     assert.equal(typeof sdk[entry.symbol], 'function', entry.symbol);
   }
   const knowledge = buildMotionKnowledge(manifest.version);
-  assert.equal(knowledge.capabilities.length, 19);
+  assert.equal(knowledge.capabilities.length, 22);
   for (const id of manifestIds) assert.ok(knowledge.manual.includes(id));
 });

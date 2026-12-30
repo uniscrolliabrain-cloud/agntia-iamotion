@@ -1,5 +1,7 @@
 # IAMotion C8 — capacidades completadas (2026-12-28)
 
+> Actualización 2026-12-30: el manifiesto pasa de 18 a 21 operaciones al añadirse las tres operaciones de plantillas (`motion.templates.list`, `motion.templates.preview`, `motion.templates.render`). Las 18 operaciones de este documento no cambian su firma. Ver `C8-PLANTILLAS.md` para el estado vigente, la evidencia nueva y los límites.
+
 Paquete `@agntia/motion` `0.0.1-alpha.1`, origen `agntia-iamotion`, fase 1. Sin instalación en agente, sin proveedores y sin producción.
 
 ## Qué se completó

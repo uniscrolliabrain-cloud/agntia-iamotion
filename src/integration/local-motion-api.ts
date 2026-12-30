@@ -32,25 +32,31 @@ async function readJson(request: Request): Promise<{ ok: true; body: unknown } |
   }
 }
 
-function errorResponse(error: unknown): { status: number; body: { status: string; code?: string } } {
+function errorResponse(error: unknown): { status: number; body: { status: string; code?: string; detail?: string } } {
   if (error instanceof ZodError) return { status: 400, body: { status: 'invalid_request' } };
   const raw = error instanceof Error ? error.message : '';
-  const code = /^IAMOTION_[A-Z0-9_]+$/u.test(raw) ? raw : 'INTERNAL';
+  const parsed = /^(IAMOTION_[A-Z0-9_]+)(?::\s*(.{1,240}))?$/u.exec(raw);
+  const code = parsed ? parsed[1] : 'INTERNAL';
+  const detail = parsed?.[2]?.trim();
+  const withDetail = (body: { status: string; code?: string }): { status: string; code?: string; detail?: string } =>
+    detail ? { ...body, detail } : body;
   if (code === 'INTERNAL') return { status: 500, body: { status: 'error', code } };
   if (code.endsWith('_PRINCIPAL_REQUIRED')) return { status: 403, body: { status: 'denied', code } };
+  if (code === 'IAMOTION_TEMPLATE_UNKNOWN') return { status: 404, body: withDetail({ status: 'unknown_template', code }) };
   if (code.endsWith('_REVOKED') || code === 'IAMOTION_RENDER_IDEMPOTENCY_CONFLICT' || code === 'IAMOTION_JOB_QUEUE_CONFLICT') {
-    return { status: 409, body: { status: 'conflict', code } };
+    return { status: 409, body: withDetail({ status: 'conflict', code }) };
   }
   if (code.endsWith('_DENIED') || code.includes('_UNAUTHORIZED') || code.endsWith('_SCOPE_DENIED')) {
-    return { status: 403, body: { status: 'denied', code } };
+    return { status: 403, body: withDetail({ status: 'denied', code }) };
   }
-  if (code.endsWith('_UNAVAILABLE') || code.endsWith('_NOT_CONFIGURED')) return { status: 503, body: { status: 'unavailable', code } };
-  if (code.endsWith('_BUDGET') || code.endsWith('_TOO_LARGE') || code === 'IAMOTION_JOB_QUEUE_FULL') return { status: 413, body: { status: 'budget', code } };
+  if (code.endsWith('_UNAVAILABLE') || code.endsWith('_NOT_CONFIGURED')) return { status: 503, body: withDetail({ status: 'unavailable', code }) };
+  if (code.endsWith('_BUDGET') || code.endsWith('_TOO_LARGE') || code === 'IAMOTION_JOB_QUEUE_FULL') return { status: 413, body: withDetail({ status: 'budget', code }) };
   if (code.includes('_REJECTED_') || code.startsWith('IAMOTION_PROPOSAL_') || code.startsWith('IAMOTION_PREVIEW_') ||
+      code.startsWith('IAMOTION_INTENT_') || code.startsWith('IAMOTION_TEMPLATE_') ||
       code === 'IAMOTION_JOB_RESULT_INVALID' || code === 'IAMOTION_RENDER_POLICY_INVALID') {
-    return { status: 422, body: { status: 'rejected', code } };
+    return { status: 422, body: withDetail({ status: 'rejected', code }) };
   }
-  return { status: 400, body: { status: 'invalid_request', code } };
+  return { status: 400, body: withDetail({ status: 'invalid_request', code }) };
 }
 
 export interface LocalMotionApiPorts {

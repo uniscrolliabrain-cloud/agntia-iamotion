@@ -28,7 +28,8 @@ const host={
  resolveAsset:async()=>({tenantId:ctx.tenantId,actorId:ctx.actorId,visualId:assetId,revision:'r1',partIds:[],properties:['opacity'],maxDurationMs:500}),
  current:async()=>true,
  proposal:{resolve:async()=>({index:new ScopedLexicalIndex([ragCard]),access:briefAccess,provider:proposalProvider,config:{mode:'mock',modelId:'fixture',timeoutMs:1000,maxInputCharacters:4000,maxOutputCharacters:2000,repairOnce:false}})},
- render:{inspect:async()=>({capabilities:{renderer:'fixture-renderer',formats:new Set(['svg','png']),alphaFormats:new Set([]),sanitizedSvg:true,maxPixels:1000000,maxBytes:1000000,maxFrames:100},currentRevision:1}),dispatch:async()=>({jobId:'job-fixture-1'})},
+ render:{inspect:async()=>({capabilities:{renderer:'fixture-renderer',formats:new Set(['svg','png']),alphaFormats:new Set([]),sanitizedSvg:true,maxPixels:1000000,maxBytes:1000000,maxFrames:100},currentRevision:1}),dispatch:async()=>({jobId:'job-fixture-1'}),inspectTemplate:async()=>({capabilities:{renderer:'fixture-renderer',formats:new Set(['svg','png']),alphaFormats:new Set(['png']),maxPixels:1000000,maxBytes:1000000,maxDimension:2048},currentRevision:1}),dispatchTemplate:async()=>({jobId:'job-fixture-template-1'})},
+templates:{authorize:async()=>true},
  jobs:{read:async(c,id)=>({jobId:id,status:'queued'})},
  resolveVisual:async(c,id,r)=>({...r,tenantId:c.tenantId,actorId:c.actorId,capabilityId:id,specification:id.startsWith('cinematic.')?film:id.startsWith('composition.')?project:id==='spatial.gradient'?gradient:id.startsWith('spatial.')?spatial:id.startsWith('optical.')?optical:specification,policy:id.startsWith('optical.')?opticalPolicy:policy,lockedText:new Map(),features:new Set(['surface','ambient','camera']),reducedMotion:true,composition:{compositionId:'root',assetId,behaviorSpecification:behaviorInput.specification,targets:new Map([['visual','card']])},opticalLayerId:'card',opticalSupported:false}),
  assets:{authority:{authorize:async()=>true},reader:()=>({readManifest:async()=>assetManifest,isAssetReadable:async()=>true})},
@@ -46,10 +47,10 @@ assert.equal(behavior.outcome,'confirmed');assert.equal(sampleBehaviorTimeline(b
 const denied=createIAMotionCapabilityPackage({...host,currentVisual:async()=>false});
 await assert.rejects(denied.executors['aesthetic.scene'](ref,ctx),/IAMOTION_RESOURCE_DENIED/);
 const results={'aesthetic.scene':scene,'aesthetic.sample':sample,'motion.behavior.compile':behavior};
-for(const id of ['cinematic.sequence','cinematic.frame','composition.bind','composition.sample','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','motion.assets.read','motion.status','motion.spec.propose','motion.preview.request','motion.render.request','motion.jobs.read']){
- const input=id==='motion.assets.read'?{snapshotId,binaryId}:id==='motion.status'?{}:id==='motion.spec.propose'?{query:'fixture',promptVersion:1}:id==='motion.preview.request'?{capabilityId:'aesthetic.sample',...ref,samples:[{timeMs:100}]}:id==='motion.render.request'?{spec:exportSpec}:id==='motion.jobs.read'?{jobId:'job-fixture-1'}:id.endsWith('.frame')||id==='composition.sample'?{...ref,frame:1}:id==='spatial.sample'||id==='spatial.gradient'?{...ref,timeMs:100}:ref;
+for(const id of ['cinematic.sequence','cinematic.frame','composition.bind','composition.sample','spatial.compile','spatial.sample','spatial.gradient','optical.resolve','optical.css','motion.assets.read','motion.status','motion.spec.propose','motion.preview.request','motion.render.request','motion.jobs.read','motion.templates.list','motion.templates.preview','motion.templates.render']){
+ const input=id==='motion.assets.read'?{snapshotId,binaryId}:id==='motion.status'?{}:id==='motion.spec.propose'?{query:'fixture',promptVersion:1}:id==='motion.preview.request'?{capabilityId:'aesthetic.sample',...ref,samples:[{timeMs:100}]}:id==='motion.render.request'?{spec:exportSpec}:id==='motion.jobs.read'?{jobId:'job-fixture-1'}:id==='motion.templates.list'?{}:id==='motion.templates.preview'?{intent:{templateId:'logo-vivo',text:'Fixture',format:'png'},samples:[{timeMs:0},{timeMs:600}],format:'json'}:id==='motion.templates.render'?{intent:{templateId:'logo-vivo',text:'Fixture',format:'png'},atTimeMs:600}:id.endsWith('.frame')||id==='composition.sample'?{...ref,frame:1}:id==='spatial.sample'||id==='spatial.gradient'?{...ref,timeMs:100}:ref;
  const a=await pkg.executors[id](input,ctx),b=await pkg.executors[id](input,ctx);
- assert.equal(a.outcome,id==='motion.render.request'?'accepted':'confirmed');assert.deepEqual(a,b);results[id]=a;
+ assert.equal(a.outcome,id==='motion.render.request'||id==='motion.templates.render'?'accepted':'confirmed');assert.deepEqual(a,b);results[id]=a;
 }
 assert.equal(results['composition.sample'].output.properties[0].value,0.3);
 assert.equal(results['composition.bind'].output.tracks.length,1);
@@ -61,6 +62,11 @@ assert.equal(results['motion.spec.propose'].output.status,'proposal_only');
 assert.equal(results['motion.preview.request'].output.samples[0].value[0].id,'card');
 assert.equal(results['motion.render.request'].externalRef,'job-fixture-1');
 assert.equal(results['motion.jobs.read'].output.status,'queued');
+assert.ok(results['motion.templates.list'].output.templates.length>=15);
+assert.equal(results['motion.templates.list'].output.templates.find(t=>t.id==='logo-vivo').engine,'logo');
+assert.equal(results['motion.templates.preview'].output.samples.length,2);
+assert.equal(results['motion.templates.render'].externalRef,'job-fixture-template-1');
+assert.equal(results['motion.templates.render'].output.effects.length,1);
 assert.deepEqual(Object.keys(results).sort(),manifest.capabilities.map(c=>c.id).sort());
 const plan=compileCinematicSequence(film,policy,new Map(),new Set(['surface','ambient','camera']));
 const frames=[];let closed=0;

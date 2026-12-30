@@ -1,5 +1,7 @@
 # IAMotion C8 — backend local, efectos y API (2026-12-30)
 
+> Actualización 2026-12-30 (misma fecha): los 9 efectos ya están conectados a previsualización y render, la cola local renderiza la escena real compuesta de las plantillas y el manifiesto tiene 21 operaciones. El texto siguiente conserva la evidencia de la primera tanda; el estado vigente está en `C8-PLANTILLAS.md`.
+
 Fase 1. Sin proveedores, sin Pages, sin instalación en `agente` y sin producción. Rama `campaign/dogfooding-02/c8-capacidades`.
 
 ## Qué se añadió

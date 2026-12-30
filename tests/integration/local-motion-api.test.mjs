@@ -37,7 +37,7 @@ test('local motion API serves manifest and governed operations with status mappi
   const manifest = await app.request('/v1/motion/manifest');
   assert.equal(manifest.status, 200);
   const manifestBody = await manifest.json();
-  assert.equal(manifestBody.capabilities.length, 18);
+  assert.equal(manifestBody.capabilities.length, 21);
 
   const status = await post(app, 'motion.status', {});
   assert.equal(status.status, 200);

@@ -1,9 +1,14 @@
 // Local governed render job queue. Deterministic single-process worker with optional disk persistence.
+// It renders both legacy export cards and real composed template scenes (PNG with effects, sanitized SVG).
 import { z } from 'zod';
 import { ExportSpecSchema, type ExportFormat, type ExportSpec } from '../renderers/export-spec.js';
-import { renderExportCard } from '../renderers/web/raster.js';
+import { buildExportCardImage, renderExportCard } from '../renderers/web/raster.js';
+import { encodePng } from '../renderers/web/png.js';
+import { applyEffectChain, EffectChainSchema } from '../graphics/effect-chain.js';
+import { sampleTemplateScene, type CompiledTemplateScene } from '../templates/scene.js';
+import { renderTemplateFramePng, renderTemplateFrameSvg } from '../templates/render.js';
 import type { MotionExecutionContext } from '../../sdk/behavior-executor.js';
-import type { MotionJobsPort, MotionRenderInspection, MotionRenderPort } from '../../sdk/workflow-executors.js';
+import type { MotionJobsPort, MotionRenderInspection, MotionRenderPort, MotionTemplateRenderInspection } from '../../sdk/workflow-executors.js';
 import { sha256Hex } from '../../sdk/output.js';
 
 const JobId = z.string().regex(/^job-[a-f0-9]{24}$/);
@@ -14,9 +19,25 @@ const StoredJobSchema = z.strictObject({
   canonicalSpec: z.string().min(1), spec: z.record(z.string(), z.unknown()),
   status: JobStatus, progress: z.number().min(0).max(1).optional(), error: z.string().max(500).optional(),
   artifacts: z.array(Artifact).max(32).optional(), artifactFile: z.string().max(200).optional(),
+  effects: z.array(z.unknown()).max(16).optional(),
+  kind: z.literal('template').optional(), template: z.unknown().optional(),
   createdAt: z.string().min(1), updatedAt: z.string().min(1),
 });
 type StoredJob = z.infer<typeof StoredJobSchema>;
+
+const TemplateJobOptions = z.strictObject({
+  format: z.enum(['png', 'svg']), width: z.number().int().min(16).max(2048), height: z.number().int().min(16).max(2048),
+  alpha: z.boolean(), byteBudget: z.number().int().min(1), atTimeMs: z.number().finite().min(0).max(300000),
+  applyEffects: z.boolean(),
+});
+const TemplateJobPayloadSchema = z.strictObject({ schemaVersion: z.literal(1), scene: z.unknown(), options: TemplateJobOptions });
+function isCompiledScene(value: unknown): value is CompiledTemplateScene {
+  if (!value || typeof value !== 'object') return false;
+  const scene = value as Record<string, unknown>;
+  return typeof scene.engine === 'string' && typeof scene.templateId === 'string' && typeof scene.height === 'number' &&
+    Number.isFinite(scene.height) && scene.height > 0 && typeof scene.width === 'number' &&
+    !!scene.palette && typeof scene.palette === 'object' && Array.isArray(scene.effects);
+}
 
 export interface LocalMotionBackendOptions {
   /** Directory for durable jobs and artifacts. Requires a Node runtime. Omit for an in-memory queue. */
@@ -83,6 +104,10 @@ export function createLocalMotionJobQueue(options: LocalMotionBackendOptions = {
     renderer, formats: new Set<ExportFormat>(['png', 'svg']), alphaFormats: new Set<ExportFormat>(['png']),
     sanitizedSvg: true, maxPixels: 1_048_576, maxBytes: 8 * 1024 * 1024, maxFrames: 60,
   } as const;
+  const templateCapabilities: MotionTemplateRenderInspection = {
+    renderer, formats: new Set<ExportFormat>(['png', 'svg']), alphaFormats: new Set<ExportFormat>(['png', 'svg']),
+    maxPixels: 1_048_576, maxBytes: 8 * 1024 * 1024, maxDimension: 2048,
+  };
 
   async function writeJob(job: StoredJob) {
     if (!storeDir) return;
@@ -117,6 +142,27 @@ export function createLocalMotionJobQueue(options: LocalMotionBackendOptions = {
     return initialization;
   }
 
+  async function enqueue(ctx: MotionExecutionContext, canonicalSpec: string, build: (jobId: string, timestamp: string) => StoredJob) {
+    await init();
+    ctx.signal.throwIfAborted();
+    const key = JSON.stringify([ctx.tenantId, ctx.actorId, ctx.idempotencyKey]);
+    const existingId = byKey.get(key);
+    if (existingId) {
+      const existing = jobs.get(existingId)!;
+      if (existing.canonicalSpec !== canonicalSpec) throw Error('IAMOTION_RENDER_IDEMPOTENCY_CONFLICT');
+      return { jobId: existing.jobId };
+    }
+    if (jobs.size >= maxJobs) throw Error('IAMOTION_JOB_QUEUE_FULL');
+    const jobId = `job-${(await sha256Hex(key)).slice(0, 24)}`;
+    if (!JobId.safeParse(jobId).success || jobs.has(jobId)) throw Error('IAMOTION_JOB_QUEUE_CONFLICT');
+    const timestamp = now();
+    const job = build(jobId, timestamp);
+    jobs.set(jobId, job);
+    byKey.set(key, jobId);
+    await writeJob(job);
+    return { jobId };
+  }
+
   const queue: LocalMotionJobQueue = {
     renderer,
     async inspect(_ctx, spec) {
@@ -131,32 +177,47 @@ export function createLocalMotionJobQueue(options: LocalMotionBackendOptions = {
       };
       return inspection;
     },
-    async dispatch(ctx, rawSpec) {
+    async inspectTemplate(_ctx, request) {
+      await init();
+      void request;
+      const revision = typeof options.currentRevision === 'number' ? options.currentRevision : 1;
+      return {
+        capabilities: { ...templateCapabilities, formats: new Set(templateCapabilities.formats), alphaFormats: new Set(templateCapabilities.alphaFormats) },
+        currentRevision: Number.isSafeInteger(revision) && revision >= 0 ? revision : 1,
+      };
+    },
+    async dispatch(ctx, rawSpec, effectsInput) {
       await init();
       ctx.signal.throwIfAborted();
       const parsed = ExportSpecSchema.safeParse(rawSpec);
       if (!parsed.success) throw Error('IAMOTION_RENDER_REJECTED_INVALID_EXPORT_SPEC');
       const spec = parsed.data as ExportSpec;
-      const canonicalSpec = JSON.stringify(canonical(spec));
-      const key = JSON.stringify([ctx.tenantId, ctx.actorId, ctx.idempotencyKey]);
-      const existingId = byKey.get(key);
-      if (existingId) {
-        const existing = jobs.get(existingId)!;
-        if (existing.canonicalSpec !== canonicalSpec) throw Error('IAMOTION_RENDER_IDEMPOTENCY_CONFLICT');
-        return { jobId: existing.jobId };
+      let effects: unknown[] | undefined;
+      if (effectsInput !== undefined) {
+        const chain = EffectChainSchema.safeParse({ schemaVersion: 1, steps: effectsInput });
+        if (!chain.success) throw Error('IAMOTION_RENDER_REJECTED_INVALID_EFFECTS');
+        if (spec.format !== 'png') throw Error('IAMOTION_RENDER_REJECTED_EFFECTS_REQUIRE_PNG');
+        effects = chain.data.steps;
       }
-      if (jobs.size >= maxJobs) throw Error('IAMOTION_JOB_QUEUE_FULL');
-      const jobId = `job-${(await sha256Hex(key)).slice(0, 24)}`;
-      if (!JobId.safeParse(jobId).success || jobs.has(jobId)) throw Error('IAMOTION_JOB_QUEUE_CONFLICT');
-      const timestamp = now();
-      const job: StoredJob = {
+      const canonicalSpec = JSON.stringify(canonical({ kind: 'export', spec, effects: effects ?? null }));
+      return enqueue(ctx, canonicalSpec, (jobId, timestamp) => ({
         jobId, tenantId: ctx.tenantId, actorId: ctx.actorId, idempotencyKey: ctx.idempotencyKey,
-        canonicalSpec, spec: spec as unknown as Record<string, unknown>, status: 'queued', createdAt: timestamp, updatedAt: timestamp,
-      };
-      jobs.set(jobId, job);
-      byKey.set(key, jobId);
-      await writeJob(job);
-      return { jobId };
+        canonicalSpec, spec: spec as unknown as Record<string, unknown>, status: 'queued',
+        ...(effects ? { effects } : {}), createdAt: timestamp, updatedAt: timestamp,
+      }));
+    },
+    async dispatchTemplate(ctx, payload) {
+      await init();
+      ctx.signal.throwIfAborted();
+      const parsed = TemplateJobPayloadSchema.safeParse(payload);
+      if (!parsed.success) throw Error('IAMOTION_TEMPLATE_RENDER_INVALID: payload de trabajo inválido');
+      if (!isCompiledScene(parsed.data.scene)) throw Error('IAMOTION_TEMPLATE_SCENE_INVALID');
+      const canonicalSpec = JSON.stringify(canonical({ kind: 'template', template: parsed.data }));
+      return enqueue(ctx, canonicalSpec, (jobId, timestamp) => ({
+        jobId, tenantId: ctx.tenantId, actorId: ctx.actorId, idempotencyKey: ctx.idempotencyKey,
+        canonicalSpec, spec: {}, kind: 'template', template: parsed.data, status: 'queued',
+        createdAt: timestamp, updatedAt: timestamp,
+      }));
     },
     async read(ctx, jobId) {
       await init();
@@ -174,16 +235,53 @@ export function createLocalMotionJobQueue(options: LocalMotionBackendOptions = {
         job.updatedAt = now();
         await writeJob(job);
         try {
-          const spec = ExportSpecSchema.parse(job.spec) as ExportSpec;
-          if (spec.format !== 'png' && spec.format !== 'svg') throw Error('EXPORT_FORMAT_UNSUPPORTED');
-          const bytes = renderExportCard({
-            renderer: spec.renderer, sourceRevision: spec.sourceRevision,
-            format: spec.format, width: spec.width, height: spec.height, alpha: spec.alpha,
-          }, JSON.stringify([renderer, spec.renderer, spec.sourceRevision, spec.format, spec.width, spec.height, spec.alpha, spec.byteBudget, spec.colorSpace]));
-          if (bytes.length > spec.byteBudget) throw Error('EXPORT_BYTE_BUDGET_EXCEEDED');
+          let bytes: Uint8Array;
+          let format: ExportFormat;
+          if (job.kind === 'template') {
+            const payload = TemplateJobPayloadSchema.parse(job.template);
+            const scene = payload.scene as CompiledTemplateScene;
+            if (!isCompiledScene(scene)) throw Error('IAMOTION_TEMPLATE_SCENE_INVALID');
+            format = payload.options.format;
+            const sampled = sampleTemplateScene(scene, payload.options.atTimeMs);
+            if (format === 'svg') {
+              bytes = renderTemplateFrameSvg(scene, sampled, payload.options.atTimeMs, {
+                transparent: payload.options.alpha, width: payload.options.width, height: payload.options.height,
+              });
+            } else {
+              const rendered = renderTemplateFramePng(scene, sampled, payload.options.width, payload.options.height, {
+                effects: payload.options.applyEffects ? scene.effects : [], transparent: payload.options.alpha,
+              });
+              bytes = rendered.png;
+            }
+            if (bytes.length > payload.options.byteBudget) throw Error('EXPORT_BYTE_BUDGET_EXCEEDED');
+          } else {
+            const spec = ExportSpecSchema.parse(job.spec) as ExportSpec;
+            if (spec.format !== 'png' && spec.format !== 'svg') throw Error('EXPORT_FORMAT_UNSUPPORTED');
+            format = spec.format;
+            const seed = JSON.stringify([renderer, spec.renderer, spec.sourceRevision, spec.format, spec.width, spec.height, spec.alpha, spec.byteBudget, spec.colorSpace]);
+            if (spec.format === 'svg') {
+              if (job.effects?.length) throw Error('IAMOTION_RENDER_REJECTED_EFFECTS_REQUIRE_PNG');
+              bytes = renderExportCard({
+                renderer: spec.renderer, sourceRevision: spec.sourceRevision,
+                format: spec.format, width: spec.width, height: spec.height, alpha: spec.alpha,
+              }, seed);
+            } else if (job.effects?.length) {
+              const image = buildExportCardImage({
+                renderer: spec.renderer, sourceRevision: spec.sourceRevision, width: spec.width, height: spec.height, alpha: spec.alpha,
+              }, seed);
+              const chain = EffectChainSchema.parse({ schemaVersion: 1, steps: job.effects });
+              bytes = encodePng(spec.width, spec.height, applyEffectChain(image, chain).rgba);
+            } else {
+              bytes = renderExportCard({
+                renderer: spec.renderer, sourceRevision: spec.sourceRevision,
+                format: spec.format, width: spec.width, height: spec.height, alpha: spec.alpha,
+              }, seed);
+            }
+            if (bytes.length > spec.byteBudget) throw Error('EXPORT_BYTE_BUDGET_EXCEEDED');
+          }
           if (storeDir) {
             const fs = await nodeFs();
-            const artifactFile = `${job.jobId}.${spec.format}`;
+            const artifactFile = `${job.jobId}.${format}`;
             const target = joinPath(storeDir, 'artifacts', artifactFile);
             const temporary = `${target}.tmp`;
             await fs.writeFile(temporary, bytes);
@@ -192,7 +290,7 @@ export function createLocalMotionJobQueue(options: LocalMotionBackendOptions = {
           }
           job.status = 'succeeded';
           job.progress = 1;
-          job.artifacts = [{ format: spec.format, bytes: bytes.length }];
+          job.artifacts = [{ format, bytes: bytes.length }];
           delete job.error;
         } catch (error) {
           job.status = 'failed';

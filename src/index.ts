@@ -101,3 +101,8 @@ export * from './sdk/local-ports.js';
 export * from './sdk/local-host.js';
 export * from './integration/local-motion-api.js';
 export * from './factory/graphics/effect-chain.js';
+export * from './factory/templates/catalog.js';
+export * from './factory/templates/intent.js';
+export * from './factory/templates/scene.js';
+export * from './factory/templates/render.js';
+export * from './sdk/template-executors.js';

@@ -17,9 +17,15 @@ const VisualGrant = z.strictObject({
   opticalLayerId: z.string().min(1).max(200).optional(),
   opticalSupported: z.boolean().optional(),
 });
+export const templateCapabilityIds = ['motion.templates.list', 'motion.templates.preview', 'motion.templates.render'] as const;
+const TemplateGrant = z.strictObject({
+  tenantId: Id, actorId: Id, capabilityId: z.enum(templateCapabilityIds),
+  templateId: Id.or(z.literal('*')), revision: z.string().min(1).max(64),
+});
 const GrantConfig = z.strictObject({
   assets: z.array(MotionAuthorizedAssetSchema).max(2000).default([]),
   visuals: z.array(VisualGrant).max(2000).default([]),
+  templates: z.array(TemplateGrant).max(2000).default([]),
 });
 export type MotionGrantConfig = z.input<typeof GrantConfig>;
 
@@ -48,6 +54,12 @@ export function createGrantedMotionHost(
     const key = JSON.stringify([asset.tenantId, asset.actorId, asset.visualId]);
     if (assets.has(key)) throw Error('IAMOTION_GRANT_DUPLICATE');
     assets.set(key, asset);
+  }
+  const templateGrants = new Set<string>();
+  for (const grant of config.templates) {
+    const key = JSON.stringify([grant.tenantId, grant.actorId, grant.capabilityId, grant.templateId, grant.revision]);
+    if (templateGrants.has(key)) throw Error('IAMOTION_GRANT_DUPLICATE');
+    templateGrants.add(key);
   }
   const visuals = new Map<string, MotionVisualResource>();
   for (const grant of config.visuals) {
@@ -90,6 +102,11 @@ export function createGrantedMotionHost(
     async currentVisual(ctx, resource) {
       const found = visuals.get(JSON.stringify([ctx.tenantId, ctx.actorId, resource.capabilityId, resource.resourceId, resource.revision]));
       return Boolean(found);
+    },
+    templates: {
+      async authorize(ctx, capabilityId, templateId, revision) {
+        return templateGrants.has(JSON.stringify([ctx.tenantId, ctx.actorId, capabilityId, templateId, revision]));
+      },
     },
     ...ports,
   };

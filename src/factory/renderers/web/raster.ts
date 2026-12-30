@@ -263,6 +263,31 @@ export function renderPreviewPng(capabilityId: string, value: unknown, width: nu
   return { width: image.width, height: image.height, png: encodePng(image.width, image.height, image.rgba) };
 }
 
+/** Build the deterministic export card raster used by the local renderer. */
+export function buildExportCardImage(spec: {
+  renderer: string; sourceRevision: number; width: number; height: number; alpha: boolean;
+}, seedText: string): RgbaImage {
+  const seed = hash32(seedText);
+  const random = mulberry32(seed);
+  const primary: Rgb = [40 + (seed & 0x3f), 24 + ((seed >>> 6) & 0x3f), 90 + ((seed >>> 12) & 0x5f)];
+  const accent: Rgb = [120 + (seed & 0x5f), 90 + ((seed >>> 8) & 0x6f), 200];
+  const image = blank(spec.width, spec.height, spec.alpha ? 0 : 255);
+  if (!spec.alpha) paintBackground(image, primary, [28, 20, 60]);
+  const columns = Math.max(2, Math.min(12, Math.round(spec.width / 24)));
+  const rows = Math.max(2, Math.min(12, Math.round(spec.height / 24)));
+  for (let i = 0; i < rows; i++) {
+    const y = Math.round((i + 0.5) * spec.height / rows);
+    for (let x = 0; x < spec.width; x += 4) blendPixel(image, x, y, [255, 255, 255], spec.alpha ? 0.22 : 0.08);
+  }
+  for (let i = 0; i < columns; i++) {
+    const height = Math.max(2, Math.round(spec.height * (0.12 + random() * 0.6)));
+    const width = Math.max(2, Math.round(spec.width / (columns * 1.6)));
+    const left = Math.round((i + 0.5) * spec.width / columns - width / 2);
+    fillRect(image, left, spec.height - height, width, height, accent, 0.8);
+  }
+  return image;
+}
+
 /** Render a deterministic export card for an already validated export spec. */
 export function renderExportCard(spec: {
   renderer: string; sourceRevision: number; format: 'png' | 'svg'; width: number; height: number;
@@ -290,19 +315,5 @@ export function renderExportCard(spec: {
       `<desc>iamotion-local ${spec.renderer} r${spec.sourceRevision}</desc></svg>`;
     return new TextEncoder().encode(svg);
   }
-  const image = blank(spec.width, spec.height, spec.alpha ? 0 : 255);
-  if (!spec.alpha) paintBackground(image, primary, [28, 20, 60]);
-  const columns = Math.max(2, Math.min(12, Math.round(spec.width / 24)));
-  const rows = Math.max(2, Math.min(12, Math.round(spec.height / 24)));
-  for (let i = 0; i < rows; i++) {
-    const y = Math.round((i + 0.5) * spec.height / rows);
-    for (let x = 0; x < spec.width; x += 4) blendPixel(image, x, y, [255, 255, 255], spec.alpha ? 0.22 : 0.08);
-  }
-  for (let i = 0; i < columns; i++) {
-    const height = Math.max(2, Math.round(spec.height * (0.12 + random() * 0.6)));
-    const width = Math.max(2, Math.round(spec.width / (columns * 1.6)));
-    const left = Math.round((i + 0.5) * spec.width / columns - width / 2);
-    fillRect(image, left, spec.height - height, width, height, accent, 0.8);
-  }
-  return encodePng(spec.width, spec.height, image.rgba);
+  return encodePng(spec.width, spec.height, buildExportCardImage(spec, seedText).rgba);
 }

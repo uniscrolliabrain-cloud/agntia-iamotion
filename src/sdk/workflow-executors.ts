@@ -3,13 +3,14 @@ import { integrationStatus } from '../integration/host.js';
 import { runMotionDraft, type DraftProvider } from '../llm/proposal-runner.js';
 import { ScopedLexicalIndex } from '../factory/assets/retrieval.js';
 import type { ScopedBriefAccess } from '../factory/assets/proposal-context.js';
-import { validateExportSpec, type ExportCapabilities, type ExportSpec } from '../factory/renderers/export-spec.js';
+import { validateExportSpec, type ExportCapabilities, type ExportFormat, type ExportSpec } from '../factory/renderers/export-spec.js';
+import { EffectChainSchema, type EffectStep } from '../factory/graphics/effect-chain.js';
 import type { MotionExecutionContext } from './behavior-executor.js';
 import { jsonOutput } from './output.js';
 
 const JobId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,199}$/);
 const ProposalInput = z.strictObject({ query: z.string().min(1).max(512), promptVersion: z.literal(1) });
-const RenderInput = z.strictObject({ spec: z.unknown() });
+const RenderInput = z.strictObject({ spec: z.unknown(), effects: z.array(z.unknown()).max(16).optional() });
 const JobInput = z.strictObject({ jobId: JobId });
 const JobArtifact = z.strictObject({
   format: z.enum(['png', 'webp', 'svg', 'glb', 'webm', 'mp4']),
@@ -36,10 +37,22 @@ export interface MotionRenderInspection {
   capabilities: ExportCapabilities;
   currentRevision: number;
 }
+/** Renderer capabilities for composed template scenes (PNG/SVG now; video prepared). */
+export interface MotionTemplateRenderInspection {
+  renderer: string;
+  formats: ReadonlySet<ExportFormat>;
+  alphaFormats: ReadonlySet<ExportFormat>;
+  maxPixels: number;
+  maxBytes: number;
+  maxDimension: number;
+}
 /** Governed render dispatch. The host owns the queue, workers and artifact storage. */
 export interface MotionRenderPort {
   inspect(ctx: MotionExecutionContext, spec: unknown): Promise<MotionRenderInspection | undefined>;
-  dispatch(ctx: MotionExecutionContext, spec: ExportSpec): Promise<{ jobId: string }>;
+  dispatch(ctx: MotionExecutionContext, spec: ExportSpec, effects?: readonly EffectStep[]): Promise<{ jobId: string }>;
+  /** Optional composed-scene render path used by motion.templates.render. */
+  inspectTemplate?(ctx: MotionExecutionContext, request: Readonly<{ format: string }>): Promise<{ capabilities: MotionTemplateRenderInspection; currentRevision: number } | undefined>;
+  dispatchTemplate?(ctx: MotionExecutionContext, payload: unknown): Promise<{ jobId: string }>;
 }
 export interface MotionJobsPort {
   read(ctx: MotionExecutionContext, jobId: string): Promise<unknown>;
@@ -136,8 +149,15 @@ export function createMotionRenderExecutor(host: MotionWorkflowHost) {
     if (!capabilities) throw Error('IAMOTION_RENDER_POLICY_INVALID');
     const validated = validateExportSpec(input.spec, capabilities, inspection.currentRevision);
     if (!validated.ok) throw Error('IAMOTION_RENDER_REJECTED_' + validated.code);
+    let effects: EffectStep[] | undefined;
+    if (input.effects !== undefined) {
+      const chain = EffectChainSchema.safeParse({ schemaVersion: 1, steps: input.effects });
+      if (!chain.success) throw Error('IAMOTION_RENDER_REJECTED_INVALID_EFFECTS: cadena de efectos inválida');
+      if (validated.spec.format !== 'png') throw Error('IAMOTION_RENDER_REJECTED_EFFECTS_REQUIRE_PNG: los efectos de raster necesitan format png');
+      effects = chain.data.steps as EffectStep[];
+    }
     ctx.signal.throwIfAborted();
-    const dispatched = await host.render.dispatch(ctx, validated.spec);
+    const dispatched = await host.render.dispatch(ctx, validated.spec, effects);
     const jobId = JobId.parse(dispatched?.jobId);
     ctx.signal.throwIfAborted();
     return { outcome: 'accepted' as const, externalRef: jobId, output: jsonOutput({

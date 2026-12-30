@@ -9,7 +9,12 @@ import { bindCompositionBehaviors, sampleCompositionFrame } from '../factory/gra
 import { readVisualAsset, type VisualManifestReader } from './visual-library.js';
 import type { HostAuthority } from '../integration/host.js';
 import { jsonOutput, sha256Hex, encodeBase64 } from './output.js';
-import { renderPreviewPng } from '../factory/renderers/web/raster.js';
+import { rasterizePreviewValue } from '../factory/renderers/web/raster.js';
+import { encodePng } from '../factory/renderers/web/png.js';
+import { applyEffectChain, EffectChainSchema, type EffectStep } from '../factory/graphics/effect-chain.js';
+import {
+  createMotionTemplatesListExecutor, createMotionTemplatePreviewExecutor, createMotionTemplateRenderExecutor,
+} from './template-executors.js';
 import {
  createMotionStatusExecutor, createMotionProposalExecutor, createMotionRenderExecutor, createMotionJobsExecutor,
  type MotionProposalPort, type MotionRenderPort, type MotionJobsPort,
@@ -30,6 +35,11 @@ export interface MotionVisualResource {
  opticalLayerId?:string;
  opticalSupported?:boolean;
 }
+export type TemplateCapabilityId = 'motion.templates.list' | 'motion.templates.preview' | 'motion.templates.render';
+/** Host-owned template permissions per tenant, actor, capability, templateId and catalog revision. */
+export interface MotionTemplatesPort {
+ authorize(ctx: MotionExecutionContext, capabilityId: TemplateCapabilityId, templateId: string, revision: string): Promise<boolean> | boolean;
+}
 export interface MotionPackageHost extends MotionBehaviorHost {
  resolveVisual(ctx:MotionExecutionContext,id:MotionVisualCapability,ref:ResourceRef):Promise<MotionVisualResource|undefined>;
  currentVisual(ctx:MotionExecutionContext,resource:MotionVisualResource):Promise<boolean>;
@@ -37,12 +47,14 @@ export interface MotionPackageHost extends MotionBehaviorHost {
   proposal?: MotionProposalPort;
   render?: MotionRenderPort;
   jobs?: MotionJobsPort;
+  templates?: MotionTemplatesPort;
 }
 const Identity = z.strictObject({tenantId:z.string().min(1),actorId:z.string().min(1),resourceId:z.string().min(1).max(200),revision:z.string().min(1).max(200),capabilityId:z.enum(visualIds)});
 function sideEffectsFor(id:string){
  if(id==='motion.assets.read')return [{kind:'read' as const,target:'visual-manifest',reversible:true}];
  if(id==='motion.jobs.read')return [{kind:'read' as const,target:'render-job',reversible:true}];
- if(id==='motion.render.request')return [{kind:'write' as const,target:'render-job-queue',reversible:false}];
+ if(id==='motion.render.request'||id==='motion.templates.render')return [{kind:'write' as const,target:'render-job-queue',reversible:false}];
+ if(id==='motion.templates.list'||id==='motion.templates.preview')return [{kind:'read' as const,target:'template-catalog',reversible:true}];
  return [];
 }
 function contract(id:string,name:string,description:string,inputs:Record<string,unknown>,outputs:Record<string,unknown>){
@@ -68,9 +80,12 @@ const rows = [
  ['motion.assets.read','Read visual asset metadata','Resolve approved metadata from a versioned manifest; no binary delivery.',{snapshotId:{type:'string',required:true},binaryId:{type:'string',required:true}},{asset:{type:'object'}}],
  ['motion.status','Motion status','Report package version, static integration flags and bound host ports; no network or activation.',{},{status:{type:'object'}}],
  ['motion.spec.propose','Propose motion spec','Draft a MotionSpec v1 from a host-authorised scoped brief; proposal only, never persisted.',{query:{type:'string',required:true},promptVersion:{type:'integer',required:true,enum:[1]}},{draft:{type:'object',status:'proposal_only'}}],
- ['motion.preview.request','Request visual preview','Compile an authorised visual resource and sample bounded preview frames; optional deterministic PNG images, no network.',{capabilityId:{type:'string',required:true},resourceId:{type:'string',required:true},revision:{type:'string',required:true},samples:{type:'array',required:true,min:1,max:64},format:{type:'string',required:false,enum:['json','png']},width:{type:'integer',required:false,min:16,max:1024},height:{type:'integer',required:false,min:16,max:1024}},{samples:{type:'array'},format:{type:'string'}}],
- ['motion.render.request','Request render job','Validate a versioned export spec against host renderer policy and dispatch to the host render port; no local render.',{spec:{type:'object',required:true}},{jobId:{type:'string'},status:{type:'string',value:'requested'}}],
+ ['motion.preview.request','Request visual preview','Compile an authorised visual resource and sample bounded preview frames; optional deterministic PNG images and optional raster effects chain, no network.',{capabilityId:{type:'string',required:true},resourceId:{type:'string',required:true},revision:{type:'string',required:true},samples:{type:'array',required:true,min:1,max:64},format:{type:'string',required:false,enum:['json','png']},width:{type:'integer',required:false,min:16,max:1024},height:{type:'integer',required:false,min:16,max:1024},effects:{type:'array',required:false,min:1,max:16}},{samples:{type:'array'},format:{type:'string'}}],
+ ['motion.render.request','Request render job','Validate a versioned export spec against host renderer policy and dispatch to the host render port; optional raster effects chain with png format; no local render.',{spec:{type:'object',required:true},effects:{type:'array',required:false,min:1,max:16}},{jobId:{type:'string'},status:{type:'string',value:'requested'}}],
  ['motion.jobs.read','Read render job','Read a render job record from the host job port; read only.',{jobId:{type:'string',required:true}},{job:{type:'object'}}],
+ ['motion.templates.list','List motion templates','Return the versioned machine-readable template catalog: ids, natural-language descriptions, activation examples, bounded editable params, defaults, default effects and operations used.',{},{templates:{type:'array'},catalogVersion:{type:'string'},receipt:{type:'object'}}],
+ ['motion.templates.preview','Preview template scene','Validate an interpreted intent against a granted template and sample bounded rendered frames; optional deterministic PNG images with the resolved effect chain, no network.',{intent:{type:'object',required:true},samples:{type:'array',required:true,min:1,max:64},format:{type:'string',required:false,enum:['json','png']},width:{type:'integer',required:false,min:16,max:1024},height:{type:'integer',required:false,min:16,max:1024}},{samples:{type:'array'},format:{type:'string'},receipt:{type:'object'}}],
+ ['motion.templates.render','Render template scene','Validate an interpreted intent, compile the real composed scene and dispatch a PNG or SVG job to the host render queue; mp4, webm and webp are prepared and rejected until implemented.',{intent:{type:'object',required:true},width:{type:'integer',required:false,min:16,max:4096},height:{type:'integer',required:false,min:16,max:4096},alpha:{type:'boolean',required:false},byteBudget:{type:'integer',required:false,min:1},atTimeMs:{type:'number',required:false,min:0,max:300000}},{jobId:{type:'string'},status:{type:'string',value:'requested'},receipt:{type:'object'}}],
 ] as const;
 export function buildMotionPackageManifest(){
  return {packageName:'@agntia/motion',version:MOTION_PACKAGE_VERSION,contractVersion:1 as const,origin:'agntia-iamotion',capabilities:rows.map(([id,name,description,inputs,outputs])=>contract(id,name,description,structuredClone(inputs),structuredClone(outputs)))};
@@ -95,6 +110,7 @@ const PreviewInput = z.strictObject({
  format:z.enum(['json','png']).default('json'),
  width:z.number().int().min(16).max(1024).optional(),
  height:z.number().int().min(16).max(1024).optional(),
+ effects:z.array(z.unknown()).max(16).optional(),
 });
 type ExecutorResult = {output:unknown;outcome:'confirmed'|'accepted';externalRef?:string};
 export function createIAMotionCapabilityPackage(host:MotionPackageHost){
@@ -105,6 +121,9 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   'motion.spec.propose':createMotionProposalExecutor(host),
   'motion.render.request':createMotionRenderExecutor(host),
   'motion.jobs.read':createMotionJobsExecutor(host),
+  'motion.templates.list':createMotionTemplatesListExecutor(host),
+  'motion.templates.preview':createMotionTemplatePreviewExecutor(host),
+  'motion.templates.render':createMotionTemplateRenderExecutor(host),
  };
  for(const id of visualIds) executors[id]=async(raw,ctx)=>{
   ctx.signal.throwIfAborted();
@@ -180,6 +199,13 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
   if(identity.tenantId!==ctx.tenantId||identity.actorId!==ctx.actorId||identity.resourceId!==ref.resourceId||identity.revision!==ref.revision||identity.capabilityId!==id||typeof resource.reducedMotion!=='boolean')throw Error('IAMOTION_RESOURCE_DENIED');
   if(!await host.currentVisual(ctx,structuredClone(resource)))throw Error('IAMOTION_RESOURCE_DENIED');
   ctx.signal.throwIfAborted();
+  let previewEffects: EffectStep[] | undefined;
+  if(input.effects!==undefined){
+   const chain=EffectChainSchema.safeParse({schemaVersion:1,steps:input.effects});
+   if(!chain.success)throw Error('IAMOTION_PREVIEW_EFFECTS_INVALID: cadena de efectos inválida');
+   if(input.format!=='png')throw Error('IAMOTION_PREVIEW_EFFECTS_REQUIRE_PNG: los efectos de raster necesitan format png');
+   previewEffects=chain.data.steps as EffectStep[];
+  }
   const timeBased=id==='aesthetic.sample'||id==='spatial.sample'||id==='spatial.gradient';
   for(const sample of input.samples)if(timeBased?!('timeMs' in sample):!('frame' in sample))throw Error('IAMOTION_PREVIEW_SAMPLE_INVALID');
   let dependency:MotionAuthorizedAsset|undefined;
@@ -215,12 +241,14 @@ export function createIAMotionCapabilityPackage(host:MotionPackageHost){
    const width=input.width??256, height=input.height??144;
    if(width*height*input.samples.length>262144)throw Error('IAMOTION_PREVIEW_IMAGE_BUDGET');
    for(const frame of frames as Array<{value:unknown;image?:unknown}>){
-    const rendered=renderPreviewPng(id,frame.value,width,height);
-    frame.image={mime:'image/png',width:rendered.width,height:rendered.height,bytes:rendered.png.length,sha256:await sha256Hex(rendered.png),base64:encodeBase64(rendered.png)};
+    let image=rasterizePreviewValue(id,frame.value,width,height);
+    if(previewEffects)image=applyEffectChain(image,{schemaVersion:1,steps:previewEffects});
+    const png=encodePng(image.width,image.height,image.rgba);
+    frame.image={mime:'image/png',width:image.width,height:image.height,bytes:png.length,sha256:await sha256Hex(png),base64:encodeBase64(png)};
     ctx.signal.throwIfAborted();
    }
   }
-  return {outcome:'confirmed',output:jsonOutput({schemaVersion:1,format:input.format,capabilityId:id,resourceId:ref.resourceId,revision:ref.revision,reducedMotion:resource.reducedMotion,samples:frames})};
+  return {outcome:'confirmed',output:jsonOutput({schemaVersion:1,format:input.format,capabilityId:id,resourceId:ref.resourceId,revision:ref.revision,reducedMotion:resource.reducedMotion,...(previewEffects?{effects:previewEffects.map(step=>step.id)}:{}),samples:frames})};
  };
  return {manifest:buildMotionPackageManifest(),executors};
 }
