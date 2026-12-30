@@ -41,3 +41,7 @@ Los MP4, subtítulos, SVG, manifiestos y el HTML se escriben en `lab/staging/gra
 `pnpm run render:ceramic-mail` guarda un póster lavanda, un PNG con transparencia, un GLB animable y la escena editable de Blender. Construir la demo después de renderizar para que el estudio use esos archivos locales.
 
 `lab/scripts/smoke-studio-browser.mjs` verifica la navegación, el teclado, la preferencia de movimiento reducido y la composición de las tres escenas. Después de capturar las escenas en Chromium, `pnpm encode:studio` genera los dos MP4 con cortes de escena fijos.
+
+## Panel IAMotion
+
+`iamotion.html` reúne la fase 1 en una vista local sintética: encargo en lenguaje natural, biblioteca real del repositorio (133 fichas y 403 activos), plan MotionDocument versionado, 12 comportamientos, trabajos sintéticos, estado de integración y fase 2 solo documental. Persona y Agente Code comparten el plan: la persona aplica cambios directos; el agente propone y la persona concede permiso. Si la revisión cambia, la propuesta caduca sin sobrescribir. El panel inferior imita Agntia Code: terminal local y reproductor con línea de tiempo. No hay red, proveedores ni render real. Se sirve junto al resto con `pnpm run build:demo`; en `vite preview` abre `http://127.0.0.1:4173/agntia-iamotion/iamotion.html`.
