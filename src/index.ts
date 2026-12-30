@@ -93,3 +93,11 @@ export * from './sdk/workflow-executors.js';
 export * from './sdk/granted-host.js';
 
 export * from './sdk/output.js';
+
+export * from './factory/renderers/web/png.js';
+export * from './factory/renderers/web/raster.js';
+export * from './factory/jobs/local-queue.js';
+export * from './sdk/local-ports.js';
+export * from './sdk/local-host.js';
+export * from './integration/local-motion-api.js';
+export * from './factory/graphics/effect-chain.js';

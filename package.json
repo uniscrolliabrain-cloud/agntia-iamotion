@@ -15,7 +15,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
     "build:demo": "vite build apps/ui-lab --base /agntia-iamotion/",
-    "test": "tsc -p tsconfig.json && node --test --test-isolation=none",
+    "test": "tsc -p tsconfig.json && node --test --test-isolation=none tests/*.test.mjs tests/contracts/*.test.mjs tests/integration/*.test.mjs",
     "audit:library": "node lab/scripts/audit-baseline.mjs",
     "plan:library": "node lab/scripts/plan-library-migration.mjs",
     "schemas:library": "node lab/scripts/export-library-schemas.mjs",
