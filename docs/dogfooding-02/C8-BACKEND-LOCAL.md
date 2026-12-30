@@ -22,8 +22,9 @@ Fase 1. Sin proveedores, sin Pages, sin instalación en `agente` y sin producci�
 - `node --test --test-isolation=none tests/*.test.mjs tests/contracts/*.test.mjs tests/integration/*.test.mjs`: 151 pruebas, 151 pasan, 0 fallan.
 - `node scripts/build-living-skill.mjs`: 19 capacidades generadas.
 - Consumidor aislado con `dist` real y host sintético (`scripts/consume-parent.mjs`): 18 operaciones, `manifestDigest` `8a747c036c7de7fdfbb752620ad84c874aadc521e5e42b1ef34fbdf340c6ddd1`, 13 fotogramas cinematográficos, mismas salidas en dos llamadas.
+- `pnpm pack:parent` en worktree limpio y aislado (commit `5b92d31`, pnpm 11.25.0): exit 0. El consumidor del tarball confirmó 18 operaciones; `artifactDigest` `d9813f772ceeb658811afe7f9e5c1983c605d64f8b86232569b7c614ee6b7bcc` y `manifestDigest` `8a747c036c7de7fdfbb752620ad84c874aadc521e5e42b1ef34fbdf340c6ddd1`. El tarball no se copió a `agente` ni se instaló en el padre.
 
-No ejecutado en local: `pnpm pack:parent` completo (se intentó o queda para CI; ver estado en el mensaje final), CI remota de GitHub, integración real en el padre y render de vídeo.
+No ejecutado: CI remota de GitHub, integración real en el padre y render de vídeo.
 
 ## Límites conocidos
 

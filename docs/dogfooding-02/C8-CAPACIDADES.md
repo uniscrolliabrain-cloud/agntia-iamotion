@@ -26,6 +26,7 @@ Efectos declarados: `motion.assets.read` y `motion.jobs.read` son lectura; `moti
 - `node --test --test-isolation=none tests/*.test.mjs tests/contracts/*.test.mjs tests/integration/*.test.mjs`: 151 pruebas, 151 pasan, 0 fallan (incluye backend local, efectos y API local).
 - `node scripts/build-living-skill.mjs`: 19 capacidades generadas; todos los símbolos existen en `dist/index.js`.
 - Consumidor aislado con `dist` real y host sintético (`scripts/consume-parent.mjs` copiado a un consumidor temporal): 18 operaciones, `manifestDigest` `8a747c036c7de7fdfbb752620ad84c874aadc521e5e42b1ef34fbdf340c6ddd1`, 13 fotogramas cinematográficos, mismas salidas en dos llamadas.
+- `pnpm pack:parent` en worktree limpio (commit `5b92d31`): exit 0; `artifactDigest` `d9813f772ceeb658811afe7f9e5c1983c605d64f8b86232569b7c614ee6b7bcc`, `manifestDigest` `8a747c036c7de7fdfbb752620ad84c874aadc521e5e42b1ef34fbdf340c6ddd1`.
 
 No ejecutado en esta sesión: CI remota de GitHub, integración real en el padre y render de vídeo. El host local incluido (`createLocalMotionHost`) sí permite render PNG/SVG y trabajos persistentes; ver `C8-BACKEND-LOCAL.md`.
 
